@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PERSISTÊNCIA do módulo, em EF Core padrão: entidades, configurações e DbContext (a parte
+    .Design é GERADA do MER pelo DASE), repositórios que implementam as portas do Common e as
+    migrações (pasta Migrations).
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.Infra</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modulo.Common\Modulo.Common.csproj" />
+    <ProjectReference Include="..\Modulo.Service\Modulo.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SQL das functions/procedures, EMBUTIDO na DLL: as migrações o leem por RotinasSQL.Ler(...). -->
+    <EmbeddedResource Include="Persistencia\Rotinas\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Os repositórios são internal; o teste unitário os exercita direto. -->
+    <InternalsVisibleTo Include="Modulo.Test.Unit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MySql.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

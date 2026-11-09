@@ -1,0 +1,26 @@
+.aviso {
+  display: grid;
+  gap: var(--esp-1);
+  padding: var(--esp-3) var(--esp-4);
+  border-left: 4px solid;
+  border-radius: var(--raio);
+}
+
+.titulo {
+  font-weight: 700;
+}
+
+.aviso.aviso {
+  border-color: var(--cor-aviso);
+  background: var(--cor-aviso-fundo);
+}
+
+.erro {
+  border-color: var(--cor-erro);
+  background: var(--cor-erro-fundo);
+}
+
+.sucesso {
+  border-color: var(--cor-sucesso);
+  background: var(--cor-sucesso-fundo);
+}

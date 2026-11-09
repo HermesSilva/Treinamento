@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Testes de INTEGRAÇÃO: a aplicação inteira (Launcher, pipeline HTTP, controllers, serviço, EF) em
+    memória pelo WebApplicationFactory, com o banco trocado por SQLite EM MEMÓRIA — nada de servidor
+    de banco, nada vai a disco, e a corrida não depende do MySQL estar no ar. Os testes são um pipeline
+    stateful: cada passo parte do estado que o anterior deixou, como o usuário faria.
+
+    O que só o MySQL real prova (tipo e tamanho de coluna, a migração aplicada) fica com o E2E
+    (Front/Tests), que roda contra o MySQL, e com o teste de migração em dia do Modulo.Test.Unit.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.Test.Integration</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Sem paralelismo entre classes: todas compartilham UMA conexão SQLite em memória. -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Launcher\Launcher.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+</Project>

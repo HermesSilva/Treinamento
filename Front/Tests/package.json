@@ -1,0 +1,18 @@
+{
+  "name": "treinamento-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "instalar-navegadores": "playwright install chromium",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "relatorio": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^26.6.6",
+    "typescript": "~6.0.3"
+  }
+}

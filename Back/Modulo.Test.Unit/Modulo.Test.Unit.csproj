@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Testes UNITÁRIOS do módulo Modulo: rápidos, sem servidor e sem banco real.
+      - Service: regra de negócio contra um repositório FALSO (Falsos/).
+      - Infra:   repositório e DbContext contra SQLite EM MEMÓRIA (nada vai a disco).
+    A API de pé (pipeline HTTP inteiro) é testada no Modulo.Test.Integration.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.Test.Unit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modulo.Common\Modulo.Common.csproj" />
+    <ProjectReference Include="..\Modulo.Service\Modulo.Service.csproj" />
+    <ProjectReference Include="..\Modulo.Infra\Modulo.Infra.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+</Project>

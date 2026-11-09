@@ -1,0 +1,31 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Project Path="Back/Launcher/Launcher.csproj" />
+  <Folder Name="/Modulo/">
+    <Project Path="Back/Modulo.API/Modulo.API.csproj" />
+    <Project Path="Back/Modulo.Common/Modulo.Common.csproj" />
+    <Project Path="Back/Modulo.Infra/Modulo.Infra.csproj" />
+    <Project Path="Back/Modulo.Service/Modulo.Service.csproj" />
+  </Folder>
+  <Folder Name="/Modulo/Test/">
+    <Project Path="Back/Modulo.Test.Unit/Modulo.Test.Unit.csproj" />
+    <Project Path="Back/Modulo.Test.Integration/Modulo.Test.Integration.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Back/Treinamento.Core/Treinamento.Core.csproj" />
+  </Folder>
+  <Folder Name="/Core/Test/">
+    <Project Path="Back/Treinamento.Core.Test.Unit/Treinamento.Core.Test.Unit.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="global.json" />
+    <File Path="CLAUDE.md" />
+    <File Path="README.md" />
+    <File Path="Back/Directory.Build.props" />
+    <File Path="Back/Directory.Build.targets" />
+    <File Path="Back/Directory.Packages.props" />
+    <File Path="Back/MER-Modulo.dsorm" />
+  </Folder>
+</Solution>

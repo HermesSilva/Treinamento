@@ -1,0 +1,105 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-2);
+}
+
+.titulo {
+  margin: 0;
+  font: inherit;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  padding: var(--esp-2) var(--esp-3);
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto-menu);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cabecalho:hover {
+  background: var(--cor-menu-hover);
+}
+
+.cabecalho:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: -2px;
+}
+
+.rotulo {
+  flex: 1;
+}
+
+.icone {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.seta {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--duracao) ease;
+}
+
+.secao[data-aberta='true'] .seta {
+  transform: rotate(180deg);
+}
+
+/* Altura animada sem medir em JS: a linha da grade vai de 0fr a 1fr. */
+.painel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duracao) ease;
+}
+
+.secao[data-aberta='true'] .painel {
+  grid-template-rows: 1fr;
+}
+
+.itens {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 2px 0;
+  padding: var(--esp-2) var(--esp-3) var(--esp-2) calc(var(--esp-3) + 1.5rem);
+  border-radius: var(--raio);
+  color: var(--cor-texto-menu-suave);
+  text-decoration: none;
+}
+
+.item:hover {
+  background: var(--cor-menu-hover);
+  color: var(--cor-texto-menu);
+}
+
+.ativo {
+  background: var(--cor-menu-ativo);
+  color: var(--cor-texto-menu);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel,
+  .seta {
+    transition: none;
+  }
+}

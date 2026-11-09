@@ -1,0 +1,30 @@
+<Project>
+
+  <!--
+    Propriedades comuns a TODO projeto abaixo de Back/. Projeto novo herda sem precisar lembrar de
+    nada: alvo, nullable, usings implícitos e o rigor de compilação ficam num lugar só.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Company>Tootega Pesquisa e Inovação</Company>
+    <Product>Treinamento</Product>
+
+    <!-- Raízes nomeadas: a próxima mudança de pasta é UMA linha, e não uma varredura. -->
+    <TreinamentoBackRoot>$(MSBuildThisFileDirectory)</TreinamentoBackRoot>
+    <TreinamentoFrontRoot>$(TreinamentoBackRoot)..\Front\</TreinamentoFrontRoot>
+  </PropertyGroup>
+
+  <!-- Projeto de teste (nome terminado em .Test.Unit ou .Test.Integration). Os pacotes comuns de
+       teste entram pelo Directory.Build.targets. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Test.Unit')) OR $(MSBuildProjectName.EndsWith('.Test.Integration'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

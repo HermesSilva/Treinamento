@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Testes do MOTOR de relatórios (PDF e CSV), sem banco e sem HTTP. O PDF é conferido pelo TEXTO extraído
+    do arquivo gerado (iText PdfTextExtractor): o teste lê o que está escrito no papel.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Treinamento.Core.Test.Unit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Treinamento.Core\Treinamento.Core.csproj" />
+  </ItemGroup>
+
+</Project>

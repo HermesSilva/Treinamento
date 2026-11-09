@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<XORMDocument>
+  <XORMDesign Name="Modulo">
+    <XValues>
+      <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Modulo</XData>
+      <XData Name="CodeTemplate" ID="D4B8C1E7-2F6A-4B95-8E3D-6A1C9F5B72E4" Type="String">csharp-efcore</XData>
+    </XValues>
+    <XORMTable ID="b653606e-6fd9-4614-9a7c-8781d5738c28" Name="MODxSituacao">
+      <XValues>
+        <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">b653606e-6fd9-4614-9a7c-8781d5738c28</XData>
+        <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">MODxSituacao</XData>
+        <XData Name="Bounds" ID="F731FAEC-F42C-499C-AADB-71823B4600F3" Type="Rect">{X=104;Y=100;Width=200;Height=72}</XData>
+        <XData Name="Fill" ID="7152B5B8-EE22-4D84-9EA1-50AA254DA63D" Type="Color">{A=255;R=255;G=140;B=0}</XData>
+        <XData Name="PKType" ID="8F3E9777-A802-4A9F-B5B5-0D5D568E0365" Type="String">Int16</XData>
+        <XData Name="Stereotype" ID="6E4A9C21-8D37-4B5F-A2E8-9C1B4D7F3A56" Type="String">Lookup</XData>
+      </XValues>
+      <XORMPKField ID="72c046ba-c0f4-470c-86fa-453d6a21f4e6" Name="MODxSituacaoID">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">72c046ba-c0f4-470c-86fa-453d6a21f4e6</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">MODxSituacaoID</XData>
+          <XData Name="DataType" ID="244BD6B3-4873-4957-A34D-FD97F7DBD90D" Type="String">Int16</XData>
+          <XData Name="IsAutoIncrement" ID="00000001-0002-0003-0001-000000000006" Type="Boolean">true</XData>
+        </XValues>
+      </XORMPKField>
+      <XORMField ID="5f910481-a0a3-4ce1-b537-455bc70bfe07" Name="Valor">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">5f910481-a0a3-4ce1-b537-455bc70bfe07</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Valor</XData>
+          <XData Name="Index" ID="5469955E-340A-40D3-A1AE-9C6122EE0BF9" Type="Double">1</XData>
+          <XData Name="Length" ID="D1AEAA0E-9FC0-478D-9464-DF991F5CE009" Type="Double">120</XData>
+        </XValues>
+      </XORMField>
+      <XORMDataSet ID="82f9dc13-098b-4c8c-8a39-49e4e126a413" Name="T">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">82f9dc13-098b-4c8c-8a39-49e4e126a413</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">T</XData>
+        </XValues>
+        <XORMDataTuple ID="row-0" Name="Ativo">
+          <XValues>
+            <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">row-0</XData>
+            <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Ativo</XData>
+          </XValues>
+          <XFieldValue ID="b483d94e-5bb0-4418-a424-15395eeb409b">
+            <XValues>
+              <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">b483d94e-5bb0-4418-a424-15395eeb409b</XData>
+              <XData Name="FieldID" ID="3DA1B8E4-FA2C-4B7A-9E63-0D57C84A1F92" Type="String">72c046ba-c0f4-470c-86fa-453d6a21f4e6</XData>
+              <XData Name="Value" ID="7A6E3F81-2B9C-4D5E-8F07-1C4D8E9A2B03" Type="String">1</XData>
+            </XValues>
+          </XFieldValue>
+          <XFieldValue ID="32696c3f-49e8-4384-9e12-ac7113863c43">
+            <XValues>
+              <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">32696c3f-49e8-4384-9e12-ac7113863c43</XData>
+              <XData Name="FieldID" ID="3DA1B8E4-FA2C-4B7A-9E63-0D57C84A1F92" Type="String">5f910481-a0a3-4ce1-b537-455bc70bfe07</XData>
+              <XData Name="Value" ID="7A6E3F81-2B9C-4D5E-8F07-1C4D8E9A2B03" Type="String">Ativo</XData>
+            </XValues>
+          </XFieldValue>
+        </XORMDataTuple>
+        <XORMDataTuple ID="row-1" Name="Inativo">
+          <XValues>
+            <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">row-1</XData>
+            <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Inativo</XData>
+          </XValues>
+          <XFieldValue ID="65b9dbea-2f1c-416c-9431-cfd755fb72c9">
+            <XValues>
+              <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">65b9dbea-2f1c-416c-9431-cfd755fb72c9</XData>
+              <XData Name="FieldID" ID="3DA1B8E4-FA2C-4B7A-9E63-0D57C84A1F92" Type="String">72c046ba-c0f4-470c-86fa-453d6a21f4e6</XData>
+              <XData Name="Value" ID="7A6E3F81-2B9C-4D5E-8F07-1C4D8E9A2B03" Type="String">2</XData>
+            </XValues>
+          </XFieldValue>
+          <XFieldValue ID="a2e101e9-5550-4571-91d3-5a039359975c">
+            <XValues>
+              <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">a2e101e9-5550-4571-91d3-5a039359975c</XData>
+              <XData Name="FieldID" ID="3DA1B8E4-FA2C-4B7A-9E63-0D57C84A1F92" Type="String">5f910481-a0a3-4ce1-b537-455bc70bfe07</XData>
+              <XData Name="Value" ID="7A6E3F81-2B9C-4D5E-8F07-1C4D8E9A2B03" Type="String">Inativo</XData>
+            </XValues>
+          </XFieldValue>
+        </XORMDataTuple>
+      </XORMDataSet>
+    </XORMTable>
+    <XORMTable ID="fc26f7be-373b-48bb-aef4-59f5f00b557d" Name="MODxExemplo">
+      <XValues>
+        <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">fc26f7be-373b-48bb-aef4-59f5f00b557d</XData>
+        <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">MODxExemplo</XData>
+        <XData Name="Bounds" ID="F731FAEC-F42C-499C-AADB-71823B4600F3" Type="Rect">{X=440;Y=251;Width=200;Height=104}</XData>
+        <XData Name="Fill" ID="7152B5B8-EE22-4D84-9EA1-50AA254DA63D" Type="Color">{A=255;R=0;G=255;B=255}</XData>
+        <XData Name="PKType" ID="8F3E9777-A802-4A9F-B5B5-0D5D568E0365" Type="String">Guid</XData>
+      </XValues>
+      <XORMPKField ID="104dddc8-397a-46b9-aae1-acd870720fdb" Name="MODxExemploID">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">104dddc8-397a-46b9-aae1-acd870720fdb</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">MODxExemploID</XData>
+          <XData Name="DataType" ID="244BD6B3-4873-4957-A34D-FD97F7DBD90D" Type="String">Guid</XData>
+        </XValues>
+      </XORMPKField>
+      <XORMField ID="ef61b581-5ed4-4b4c-8e99-ed0b2e48a3ac" Name="Nome">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">ef61b581-5ed4-4b4c-8e99-ed0b2e48a3ac</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Nome</XData>
+          <XData Name="Index" ID="5469955E-340A-40D3-A1AE-9C6122EE0BF9" Type="Double">1</XData>
+          <XData Name="Length" ID="D1AEAA0E-9FC0-478D-9464-DF991F5CE009" Type="Double">120</XData>
+        </XValues>
+      </XORMField>
+      <XORMField ID="11f1e570-e526-40f9-82f8-767f96e8d8c3" Name="Preco">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">11f1e570-e526-40f9-82f8-767f96e8d8c3</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">Preco</XData>
+          <XData Name="Index" ID="5469955E-340A-40D3-A1AE-9C6122EE0BF9" Type="Double">2</XData>
+          <XData Name="DataType" ID="244BD6B3-4873-4957-A34D-FD97F7DBD90D" Type="String">Numeric</XData>
+          <XData Name="Length" ID="D1AEAA0E-9FC0-478D-9464-DF991F5CE009" Type="Double">18</XData>
+          <XData Name="Scale" ID="C093D02A-AF28-4E79-BD27-1CF1FAF20204" Type="Double">2</XData>
+        </XValues>
+      </XORMField>
+      <XORMField ID="58f6bed8-4175-41a9-8676-1903f944b1fe" Name="MODxSituacaoID">
+        <XValues>
+          <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">58f6bed8-4175-41a9-8676-1903f944b1fe</XData>
+          <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">MODxSituacaoID</XData>
+          <XData Name="Index" ID="5469955E-340A-40D3-A1AE-9C6122EE0BF9" Type="Double">3</XData>
+          <XData Name="DataType" ID="244BD6B3-4873-4957-A34D-FD97F7DBD90D" Type="String">Int16</XData>
+        </XValues>
+      </XORMField>
+    </XORMTable>
+    <XORMReference ID="2a274aad-469b-4067-b369-a86b00d3889a" Name="FK_MODxExemplo_MODxSituacao">
+      <XValues>
+        <XData Name="ID" ID="608239C5-A43C-47FF-91A0-661470EC4918" Type="String">2a274aad-469b-4067-b369-a86b00d3889a</XData>
+        <XData Name="Name" ID="18043B8B-C189-4FE3-A3C6-552B5C87C7CE" Type="String">FK_MODxExemplo_MODxSituacao</XData>
+        <XLinkData Name="Source" ID="8A8851EB-B6CA-414F-B55A-C22A6A0F3753" Type="String" ElementID="58f6bed8-4175-41a9-8676-1903f944b1fe" Text="" DocumentID="" DocumentName="" ModuleID="" ModuleName="" DataEx="">58f6bed8-4175-41a9-8676-1903f944b1fe</XLinkData>
+        <XLinkData Name="Target" ID="6461BED3-F1A0-4910-985D-9F0B0058D8BF" Type="String" ElementID="b653606e-6fd9-4614-9a7c-8781d5738c28" Text="" DocumentID="" DocumentName="" ModuleID="" ModuleName="" DataEx="">b653606e-6fd9-4614-9a7c-8781d5738c28</XLinkData>
+        <XData Name="Points" ID="E2378CBF-8185-465D-8215-142922E96006" Type="Point[]">{X=440;Y=339}|{X=400;Y=339}|{X=400;Y=154}|{X=304;Y=154}</XData>
+      </XValues>
+    </XORMReference>
+  </XORMDesign>
+</XORMDocument>

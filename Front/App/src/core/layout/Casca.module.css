@@ -1,0 +1,123 @@
+.casca {
+  display: grid;
+  grid-template-columns: var(--largura-menu) 1fr;
+  grid-template-rows: var(--altura-barra) 1fr;
+  grid-template-areas:
+    'barra barra'
+    'lateral conteudo';
+  min-height: 100dvh;
+}
+
+.pular {
+  position: absolute;
+  left: -9999px;
+  z-index: 100;
+  padding: var(--esp-2) var(--esp-3);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.pular:focus {
+  left: var(--esp-2);
+  top: var(--esp-2);
+}
+
+.barra {
+  grid-area: barra;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: 0 var(--esp-4);
+  background: var(--cor-barra);
+  color: var(--cor-texto-barra);
+  box-shadow: var(--sombra);
+  z-index: 20;
+}
+
+.marca {
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botaoGaveta {
+  display: none;
+  padding: var(--esp-1);
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lateral {
+  grid-area: lateral;
+  overflow-y: auto;
+  background: var(--cor-menu);
+  border-right: 1px solid var(--cor-borda);
+}
+
+.erroMenu {
+  display: grid;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+}
+
+.veu {
+  display: none;
+}
+
+.conteudo {
+  grid-area: conteudo;
+  min-width: 0;
+  padding: var(--esp-5);
+  outline: none;
+}
+
+/* Tela estreita: o menu vira gaveta sobre o conteúdo. */
+@media (max-width: 768px) {
+  .casca {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'barra'
+      'conteudo';
+  }
+
+  .botaoGaveta {
+    display: inline-flex;
+  }
+
+  .lateral {
+    position: fixed;
+    top: var(--altura-barra);
+    bottom: 0;
+    left: 0;
+    width: min(85vw, var(--largura-menu));
+    transform: translateX(-100%);
+    transition: transform var(--duracao) ease;
+    z-index: 15;
+  }
+
+  .casca[data-gaveta='true'] .lateral {
+    transform: none;
+  }
+
+  .casca[data-gaveta='true'] .veu {
+    display: block;
+    position: fixed;
+    inset: var(--altura-barra) 0 0 0;
+    background: rgb(0 0 0 / 0.35);
+    z-index: 10;
+  }
+
+  .conteudo {
+    padding: var(--esp-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lateral {
+    transition: none;
+  }
+}

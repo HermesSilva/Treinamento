@@ -1,0 +1,106 @@
+{
+  "Id": "csharp-efcore",
+  "Language": "C#",
+  "Framework": "EF Core",
+
+  "_comment": [
+    "Perfil PORTÁVEL e SEM FRAMEWORK: o código gerado depende só do EF Core padrão",
+    "(Microsoft.EntityFrameworkCore). Derivado do perfil do TootegaERP, de onde saíram a",
+    "XEntidadeAuditavel, o XBaseEntityConfiguration, o XOwnership e o cache: a base de auditoria e",
+    "o suporte de lookup passaram a ser GERADOS no próprio módulo; posse por inquilino e cache foram",
+    "retirados. O mapa de tipos vive em .DASE/ORM.Types.json, no campo Mappings['csharp-efcore'],",
+    "e lá o Column é um FRAGMENTO FLUENTE (.HasMaxLength(n), .HasPrecision(p, s)) — nunca tipo cravado."
+  ],
+
+  "_comment_projects": [
+    "ProjectSuffixes diz quais projetos localizar junto ao modelo. O gerador procura o projeto cujo",
+    "nome termina em cada sufixo e publica o nome REAL em Model.Projects.<sufixo>.",
+    "Use SEMPRE {{ Model.Projects.Infra }} — nunca {{ Model.Namespace }}.Infra."
+  ],
+  "ProjectSuffixes": ["Infra", "Common"],
+
+  "Artifacts": [
+    {
+      "Id": "entity",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Entity\"",
+      "Template": "Entity.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Entidades/{{ Table.Name }}.Design.cs"
+    },
+    {
+      "Id": "configuration",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Entity\"",
+      "Template": "Configuration.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Configurations/{{ Table.Name }}Configuration.cs"
+    },
+    {
+      "Id": "lookup-enum",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Lookup\"",
+      "Template": "LookupEnum.tpl",
+      "Output": "{{ Model.Projects.Common }}/Lookups/{{ Table.Name }}.cs"
+    },
+    {
+      "Id": "lookup-class",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Lookup\"",
+      "Template": "LookupClass.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Lookups/{{ Table.Name }}.cs"
+    },
+    {
+      "Id": "lookup-configuration",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Lookup\"",
+      "Template": "LookupConfiguration.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Configurations/{{ Table.Name }}Configuration.cs"
+    },
+    {
+      "Id": "mirror-entity",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Mirror\"",
+      "Template": "MirrorEntity.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Entidades/Espelho/{{ Table.Name }}.cs"
+    },
+    {
+      "Id": "mirror-configuration",
+      "Scope": "Table",
+      "Where": "Stereotype == \"Mirror\"",
+      "Template": "MirrorConfiguration.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Configurations/{{ Table.Name }}EspelhoConfiguration.cs"
+    },
+    {
+      "Id": "dbcontext",
+      "Scope": "Model",
+      "Template": "DbContext.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/{{ Model.Prefix }}DBContext.Design.cs"
+    },
+    {
+      "_comment": "Base das entidades de domínio (colunas de auditoria). Substitui a XEntidadeAuditavel da plataforma.",
+      "Id": "entidade-base",
+      "Scope": "Model",
+      "Template": "EntidadeBase.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Entidades/{{ Model.Prefix }}EntidadeAuditavel.cs"
+    },
+    {
+      "_comment": "As DUAS bases que as Configurations geradas herdam — geradas para que NENHUMA configuration seja escrita à mão.",
+      "Id": "base-configuration",
+      "Scope": "Model",
+      "Template": "BaseConfiguration.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Configurations/{{ Model.Prefix }}BaseConfiguration.cs"
+    },
+    {
+      "Id": "lookup-configuration-base",
+      "Scope": "Model",
+      "Template": "LookupConfigurationBase.tpl",
+      "Output": "{{ Model.Projects.Infra }}/Persistencia/Configurations/{{ Model.Prefix }}LookupConfiguration.cs"
+    },
+    {
+      "_comment": "Atributo de sigla e leitura de Description das lookups. Garante também que o namespace <Common>.Lookups exista.",
+      "Id": "lookup-suporte",
+      "Scope": "Model",
+      "Template": "LookupSuporte.tpl",
+      "Output": "{{ Model.Projects.Common }}/Lookups/{{ Model.Prefix }}LookupSuporte.cs"
+    }
+  ]
+}

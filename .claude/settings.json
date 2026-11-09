@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "PowerShell(dotnet build:*)",
+      "PowerShell(dotnet ef migrations add:*)",
+      "PowerShell(npm run build:*)",
+      "PowerShell(npm run lint:*)",
+      "PowerShell(npm test:*)",
+      "mcp__dase__dase_status",
+      "mcp__dase__dase_list_documents",
+      "mcp__dase__dase_list_tables",
+      "mcp__dase__dase_get_table",
+      "mcp__dase__dase_get_model",
+      "mcp__dase__dase_get_properties",
+      "mcp__dase__dase_get_indexes",
+      "mcp__dase__dase_get_seed",
+      "mcp__dase__dase_get_datatypes",
+      "mcp__dase__dase_validate"
+    ],
+    "deny": [
+      "Edit(**/*.dsorm)",
+      "Write(**/*.dsorm)"
+    ]
+  }
+}

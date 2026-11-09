@@ -1,0 +1,9 @@
+<Project>
+  <!-- Versão ÚNICA do produto: o back carimba o assembly e o front a lê no build (vite.config.ts). -->
+  <PropertyGroup>
+    <MajorVersion>0</MajorVersion>
+    <MinorVersion>1</MinorVersion>
+    <PatchVersion>0</PatchVersion>
+    <BuildNumber>1</BuildNumber>
+  </PropertyGroup>
+</Project>

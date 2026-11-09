@@ -1,0 +1,61 @@
+/* DESIGN TOKENS — toda cor, espaço e medida da aplicação sai daqui. Componente não crava valor. */
+:root {
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+
+  --raio: 6px;
+  --duracao: 200ms;
+  --sombra: 0 1px 3px rgb(0 0 0 / 0.12);
+
+  --largura-menu: 260px;
+  --altura-barra: 56px;
+
+  --cor-fundo: #f5f6f8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1d2330;
+  --cor-texto-suave: #5b6475;
+  --cor-borda: #dde1e7;
+  --cor-primaria: #1f5fbf;
+  --cor-primaria-texto: #ffffff;
+  --cor-foco: #2f7cf6;
+
+  --cor-barra: #16304f;
+  --cor-texto-barra: #ffffff;
+  --cor-menu: #ffffff;
+  --cor-menu-hover: #eef2f7;
+  --cor-menu-ativo: #dce8fb;
+  --cor-texto-menu: #1d2330;
+  --cor-texto-menu-suave: #4a5466;
+
+  --cor-aviso: #e07b00;
+  --cor-aviso-fundo: #fff4e5;
+  --cor-erro: #c62828;
+  --cor-erro-fundo: #fdecec;
+  --cor-sucesso: #2e7d32;
+  --cor-sucesso-fundo: #eaf6eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #11151c;
+    --cor-superficie: #1a202a;
+    --cor-texto: #e6e9ef;
+    --cor-texto-suave: #a3abba;
+    --cor-borda: #2c3442;
+    --cor-primaria: #4c8df6;
+    --cor-barra: #0c1726;
+    --cor-menu: #161b24;
+    --cor-menu-hover: #222a37;
+    --cor-menu-ativo: #233a5e;
+    --cor-texto-menu: #e6e9ef;
+    --cor-texto-menu-suave: #b4bccb;
+    --cor-aviso-fundo: #3a2a12;
+    --cor-erro-fundo: #3b1a1a;
+    --cor-sucesso-fundo: #17301a;
+  }
+}

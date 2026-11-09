@@ -1,0 +1,49 @@
+<Project>
+
+  <!--
+    Gestão central de pacotes: a VERSÃO de cada pacote vive só aqui; o .csproj cita o pacote sem
+    versão. Atualizar o EF Core é mudar uma linha.
+  -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <EFCoreVersion>10.0.13</EFCoreVersion>
+    <!-- Transitivo listado no grupo de segurança vale para a árvore inteira: é como se corrige
+         vulnerabilidade de pacote que nenhum .csproj cita diretamente. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EFCoreVersion)" />
+    <!-- Provedor MySQL OFICIAL (Oracle). O Pomelo, mais popular, parou no EF Core 9 e não tem versão
+         para o EF Core 10. Este pede EF >= 10.0.12 — compatível com o EFCoreVersion acima. -->
+    <PackageVersion Include="MySql.EntityFrameworkCore" Version="10.0.12" />
+    <!-- Transitivo FIXADO: o provedor MySQL o pede em 10.0.12 e o resto do EF está em EFCoreVersion. Sem
+         fixar, o build acusa conflito (MSB3277) e cada projeto carregaria uma versão. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EFCoreVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Relatórios">
+    <!-- iText Core, edição gratuita — licença AGPL-3.0 (ver README, seção de relatórios). -->
+    <PackageVersion Include="itext" Version="9.8.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Documentação da API">
+    <!-- OpenAPI NATIVO do ASP.NET Core (gera o documento) + Scalar (a interface). Sem Swashbuckle/Swagger UI. -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="2.19.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testes">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EFCoreVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(EFCoreVersion)" />
+    <!-- Relógio controlável (FakeTimeProvider) para fixar o "agora" nos testes. -->
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.0" />
+  </ItemGroup>
+
+</Project>

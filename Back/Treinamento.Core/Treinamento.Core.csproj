@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CORE do Treinamento: biblioteca TRANSVERSAL, usada por qualquer módulo. Não é módulo de negócio — não
+    conhece banco nem HTTP. Cada assunto mora numa pasta (e namespace) própria:
+
+      Relatorios/   motor de relatórios: uma DEFINIÇÃO (colunas tipadas, quebra, totais) gera PDF (iText)
+                    e CSV (linear, para Excel). Inspirado no PDFModel do CrediSIS (Seguros).
+
+    iText Core é AGPL-3.0 (a edição gratuita). Ver README, seção "Relatórios", antes de distribuir.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Treinamento.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="itext" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Treinamento.Core.Test.Unit" />
+  </ItemGroup>
+
+</Project>

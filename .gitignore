@@ -1,0 +1,53 @@
+# .gitignore do Treinamento — o que NÃO vai para o repositório.
+# Regra geral: só entra o que é FONTE (código, configuração, documentação). Tudo que é gerado por
+# ferramenta, baixado de pacote ou pessoal da máquina fica de fora. As pastas Front/App e Front/Tests
+# têm .gitignore próprios para o que é só delas.
+
+# --- Saída de build (.NET e front) — recriada a cada compilação ---
+bin/
+obj/
+dist/
+*.tsbuildinfo
+
+# --- Pacotes baixados (npm) — recriados pelo `npm install` a partir do package-lock.json ---
+node_modules/
+
+# --- Resultados de teste e cobertura — recriados a cada corrida ---
+TestResults/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# --- Editores e IDEs: configuração pessoal de cada máquina ---
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+# Do VS Code, só a lista de extensões recomendadas é do projeto.
+.vscode/*
+!.vscode/extensions.json
+
+# --- Ferramentas de IA: dados pessoais de sessão ---
+# Histórico de sessões do Tootega Cockpit (HTML de cada conversa; grande e pessoal).
+.cockpit/
+# Permissões locais do Claude Code (o settings.json do projeto ENTRA no repositório).
+.claude/settings.local.json
+
+# --- Ambiente local e segredos ---
+# Variáveis de ambiente locais do front e sobrescritas pessoais do back.
+.env.local
+.env.*.local
+appsettings.*.local.json
+
+# --- Banco de dados de teste (SQLite em arquivo, se alguém criar) ---
+*.db
+*.db-shm
+*.db-wal
+
+# --- Lixo de sistema operacional e logs ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log

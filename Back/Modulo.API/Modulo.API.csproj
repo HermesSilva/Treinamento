@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BORDA HTTP do módulo: controllers MVC (rota no atributo) e a raiz de composição do módulo
+    (Configuracao/InjecaoModulo.cs → AddModuloAPI). O host só chama AddModuloAPI e MapControllers.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.API</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modulo.Common\Modulo.Common.csproj" />
+    <ProjectReference Include="..\Modulo.Service\Modulo.Service.csproj" />
+    <ProjectReference Include="..\Modulo.Infra\Modulo.Infra.csproj" />
+  </ItemGroup>
+
+</Project>

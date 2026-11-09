@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    REGRA DE NEGÓCIO do módulo. Fala com o dado só pelas portas do Common; não conhece EF nem HTTP.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.Service</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modulo.Common\Modulo.Common.csproj" />
+    <!-- Motor de relatórios (PDF/CSV). Biblioteca transversal: não conhece banco nem HTTP. -->
+    <ProjectReference Include="..\Treinamento.Core\Treinamento.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Modulo.Test.Unit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VOCABULÁRIO do módulo: enums das lookups (gerados do MER), DTOs, portas (interfaces) e exceções
+    de negócio. Não depende de nada — nem de EF, nem de ASP.NET.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>Modulo.Common</RootNamespace>
+  </PropertyGroup>
+
+</Project>

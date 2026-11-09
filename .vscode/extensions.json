@@ -1,0 +1,18 @@
+{
+  // Extensões recomendadas para este projeto. Ao abrir a pasta, o VS Code oferece instalá-las.
+  // O motivo de cada uma está no README.md, seção "Ferramentas do VS Code".
+  "recommendations": [
+    // Ferramentas Tootega (modelo de dados e IA)
+    "hermessilva.dase",
+    "hermessilva.dase-mcp",
+    "hermessilva.tootega-cockpit",
+
+    // C# / .NET
+    "ms-dotnettools.csdevkit",
+
+    // Front-end e testes
+    "dbaeumer.vscode-eslint",
+    "vitest.explorer",
+    "ms-playwright.playwright"
+  ]
+}

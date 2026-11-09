@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+    Tudo que é COMUM a projeto de teste (nome terminado em .Test.Unit ou .Test.Integration): runner,
+    SDK de teste e cobertura. Projeto de teste novo herda sem lembrar de nada — o .csproj dele só
+    declara o que é PRÓPRIO (referências ao código testado e pacotes específicos).
+  -->
+
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
