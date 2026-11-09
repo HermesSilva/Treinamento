@@ -1142,6 +1142,32 @@ Assim, a regra mais importante do modelo de dados não depende de a IA "lembrar"
    `CLAUDE.md` ou na skill certa. A próxima conversa já começa sabendo.
 7. **Commit é decisão sua.** As regras proíbem a IA de commitar sem pedido explícito.
 
+### 8.6 Leia a conversa que construiu este projeto
+
+Este projeto inteiro foi construído numa conversa entre um programador e um agente de IA. O arquivo
+**[`Docs/dialogo-programador-ia.html`](Docs/dialogo-programador-ia.html)** reproduz essa conversa: abra no
+navegador.
+
+**O que tem nele:** só o **diálogo**. Os pedidos do programador, as explicações e decisões do agente e as perguntas
+que o agente fez (com a resposta escolhida). O raciocínio interno e os detalhes técnicos de cada ação (comandos,
+saídas de terminal, conteúdo dos arquivos) foram retirados; no lugar deles há uma linha *"⚙ Nos bastidores"*
+dizendo quanto trabalho foi feito naquele trecho (ex.: "14 ações: 12 arquivos criados, 1 edição").
+
+**Por que ler:** é a melhor forma de ver, na prática, o que as seções 8.5 e 9 recomendam:
+
+- pedidos **curtos** do programador viram trabalho grande, porque as regras (`CLAUDE.md` e skills) já dizem o *como*;
+- o agente **explora antes de agir**, **pergunta** quando a decisão é do programador e **registra** o que decidiu;
+- o programador **corrige o rumo** com mensagens de uma linha, às vezes no meio do trabalho;
+- o agente **mostra prova** do que afirma (compilou, testou, consultou o banco) e **admite os próprios erros**.
+
+**Como foi gerado:** o Tootega Cockpit exporta cada sessão em `.cockpit/TimeLine/` (fora do Git, por ser grande e
+pessoal). O programa `Docs/gerar-dialogo.cs` lê essa exportação e monta o HTML enxuto. Para atualizá-lo depois de
+mais conversa:
+
+```text
+Exporte de novo a sessão pelo Cockpit e regere o Docs/dialogo-programador-ia.html com o Docs/gerar-dialogo.cs.
+```
+
 ---
 
 ## 9. Pedindo à IA: uma tabela nova com CRUD completo

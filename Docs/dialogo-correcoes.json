@@ -1,0 +1,94 @@
+{
+  "_comentario": [
+    "Correção ortográfica dos pedidos do programador para a versão PUBLICADA do diálogo.",
+    "Cada item troca o texto ORIGINAL (exatamente como foi digitado no chat) pelo CORRIGIDO.",
+    "Corrige ortografia, acentuação e pontuação sem mudar o sentido; nomes de arquivo e termos técnicos ficam como estão.",
+    "O gerador avisa quando um pedido não tem correção registrada aqui.",
+    "ultimoPedido: a versão publicada termina no fim do turno deste pedido (o que vem depois é a produção do próprio HTML)."
+  ],
+  "ultimoPedido": 15,
+  "pedidos": [
+    {
+      "original": "crie nesta pastas as estrutura de back, de front, do DASE e do claude, para um projeto com padrões próximos deste \"D:\\Tootega\\Source\\TootegaERP\", não usará nenhuma framework, usará o DASE, copie os templates e refatore para usar uma framework, EF padrão.\nO front será em React, com framework básica.\nCrie os projetos e soluções em C#, o Launcher, a slnx, deve ficar nbo raiz do proejto",
+      "corrigido": "Crie nesta pasta a estrutura de back, de front, do DASE e do Claude, para um projeto com padrões próximos deste: \"D:\\Tootega\\Source\\TootegaERP\". Não usará nenhuma framework; usará o DASE: copie os templates e refatore-os para usar uma framework, o EF padrão.\nO front será em React, com uma framework básica.\nCrie os projetos e as soluções em C#; o Launcher e a slnx devem ficar na raiz do projeto."
+    },
+    {
+      "original": "Crie os projetos de testes back e front, back Unit e Integração.",
+      "corrigido": "Crie os projetos de testes do back e do front; no back, de Unidade e de Integração."
+    },
+    {
+      "original": "Adicione scalar, sem swagger.",
+      "corrigido": "Adicione o Scalar, sem o Swagger."
+    },
+    {
+      "original": "Amplie o readme, descreva os padrões e boas práticas usadas no projeto, porque foram uadas, expanda as descrições para justificar, mas deixe claro que esta é apenas uma forma de fazer os trabalhos.\nAnotes as ferramentas a serem estaladas no VSCode, DASE, DASE MCP, Cockpit e MSSQL LocalDB MCP, e para que serve cada uma delas, qual o ganho terá nos trabalhos.\nEste read, deve ser escrito para novato, aprendiz de C# .NET e uso de AI em desenvolvimento, então deve haver mais detalhes, mais explicações.",
+      "corrigido": "Amplie o README: descreva os padrões e as boas práticas usados no projeto e por que foram usados; expanda as descrições para justificá-los, mas deixe claro que esta é apenas uma forma de fazer os trabalhos.\nAnote as ferramentas a serem instaladas no VS Code — DASE, DASE MCP, Cockpit e MSSQL LocalDB MCP —, para que serve cada uma delas e qual ganho trarão aos trabalhos.\nEste README deve ser escrito para o novato, aprendiz de C# .NET e do uso de IA no desenvolvimento; portanto, deve ter mais detalhes e mais explicações."
+    },
+    {
+      "original": "Mude o banco para MySQL, localhost, usr:root,pwd:senhas,db:casali, pode remover tudo de LocalDB, os testes de integração passe a usar em memoria.",
+      "corrigido": "Mude o banco para MySQL (localhost, usr: root, pwd: senhas, db: casali). Pode remover tudo do LocalDB, e os testes de integração passam a usar banco em memória."
+    },
+    {
+      "original": "Neste caso deve remover o MCP do LocalDB tambem,",
+      "corrigido": "Neste caso, deve-se remover o MCP do LocalDB também."
+    },
+    {
+      "original": "Adicione os projetos de testes, em C#, na solução",
+      "corrigido": "Adicione os projetos de testes, em C#, à solução."
+    },
+    {
+      "original": "explique o que é o claude.md, o que tem nele e para que serve.\nliste os skill e explique o que cada um faz e porque",
+      "corrigido": "Explique o que é o CLAUDE.md, o que tem nele e para que serve.\nListe as skills e explique o que cada uma faz e por quê."
+    },
+    {
+      "original": "Não vamos usar exemplos como este, ao citar exemplo, cite um prompt para a AI fazer\n\"9. Receita: criando uma tabela nova com CRUD completo\"",
+      "corrigido": "Não vamos usar exemplos como este; ao citar um exemplo, cite um prompt para a IA fazer:\n\"9. Receita: criando uma tabela nova com CRUD completo\""
+    },
+    {
+      "original": "Crie dois exemplo, de procedure/function do banco de dados.\n1-recebe parâmetros e devolve valores.\n2-recebe parâmetro e devolve lista.\nDeve ser controladas criar/alterar via EF, chamar via DBContext de forma transparente para o aluno.\nDescreve , com de talhes, a implementação e o chamado no readme.",
+      "corrigido": "Crie dois exemplos de procedure/function do banco de dados:\n1 – recebe parâmetros e devolve valores;\n2 – recebe parâmetro e devolve lista.\nA criação e a alteração devem ser controladas via EF, e a chamada, via DbContext, de forma transparente para o aluno.\nDescreva, com detalhes, a implementação e a chamada no README."
+    },
+    {
+      "original": "Crie um relatório, crescente ele no menu, para gerar resultado em CSV e PDF.\nneste projeto \"D:\\CrediSIS\\Source\\backend\" tem um mine engine para pdf, inspire nele.\nO Pdf deve ter quebra e totalização, o CSV, deve ser linear, para ser tratado no Excel.\nUse iText free para o PDF.\n\nAnote tudo com detalhe no readme",
+      "corrigido": "Crie um relatório e acrescente-o ao menu, para gerar o resultado em CSV e PDF.\nNeste projeto, \"D:\\CrediSIS\\Source\\backend\", há um mini engine para PDF; inspire-se nele.\nO PDF deve ter quebra e totalização; o CSV deve ser linear, para ser tratado no Excel.\nUse o iText free para o PDF.\n\nAnote tudo com detalhes no README."
+    },
+    {
+      "original": "Explique no readme o porque de criar um mini engine de relatório/exportação, fale das vantagens do reaproveitamento, explique a OOP aplicada à questão, as vantagens de reuso e padronizações.\nestamos falando com aprendiz.\nExpanda os requisitos",
+      "corrigido": "Explique no README o porquê de criar um mini engine de relatório/exportação: fale das vantagens do reaproveitamento e explique a OOP aplicada à questão, as vantagens do reúso e da padronização.\nEstamos falando com um aprendiz.\nExpanda os requisitos."
+    },
+    {
+      "original": "renomeio \"Treinamento.Relatorios\" para \"Treinamento.Core\"",
+      "corrigido": "Renomeie \"Treinamento.Relatorios\" para \"Treinamento.Core\"."
+    },
+    {
+      "original": "Incluindo a pasta",
+      "corrigido": "Incluindo a pasta."
+    },
+    {
+      "original": "Configure o .gitignore e faça commit de tudo",
+      "corrigido": "Configure o .gitignore e faça o commit de tudo."
+    },
+    {
+      "original": "reprocesse este html \".cockpit/TimeLine/crie nesta pastas as estrutu.html\", de forma que fique instrutivo, deixando apenas os prompts e as considerações e explicações do agente, o objetivo é demostrar o \"dialogo\" entro o programador e o agente de AI.",
+      "corrigido": "Reprocesse este HTML, \".cockpit/TimeLine/crie nesta pastas as estrutu.html\", de forma que fique instrutivo, deixando apenas os prompts e as considerações e explicações do agente. O objetivo é demonstrar o \"diálogo\" entre o programador e o agente de IA."
+    },
+    {
+      "original": "Gere um html novo",
+      "corrigido": "Gere um HTML novo."
+    },
+    {
+      "original": "Formate o html, para parecer chat, um dialogo mais a direita e outro mais a esquerda",
+      "corrigido": "Formate o HTML para parecer um chat: um lado do diálogo mais à direita e o outro mais à esquerda."
+    },
+    {
+      "original": "faça correção optográfica, já que vamos publicar.\n\"Anotes as ferramentas a serem estaladas\"",
+      "corrigido": "Faça a correção ortográfica, já que vamos publicar. Por exemplo (citação do original):\n\"Anotes as ferramentas a serem estaladas\""
+    }
+  ],
+  "respostas": [
+    {
+      "original": "Remover da lista para instalar e do readme",
+      "corrigido": "Remover da lista de instalação e do README."
+    }
+  ]
+}

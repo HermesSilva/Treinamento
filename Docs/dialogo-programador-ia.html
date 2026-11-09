@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>Diálogo entre o programador e o agente de IA — projeto Treinamento</title>
+<style>
+:root {
+  --fundo: #f5f6f8; --superficie: #fff; --texto: #1d2330; --suave: #5b6475; --borda: #dde1e7;
+  --prog: #1f5fbf; --prog-fundo: #e8f0fd; --agente: #2e7d32; --pergunta: #b26a00; --pergunta-fundo: #fff4e5;
+  --codigo-fundo: #f3f4f7;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fundo: #11151c; --superficie: #1a202a; --texto: #e6e9ef; --suave: #a3abba; --borda: #2c3442;
+          --prog: #6ea3ff; --prog-fundo: #1b2a44; --agente: #6cc070; --pergunta: #f0a640; --pergunta-fundo: #33270f;
+          --codigo-fundo: #11151c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+a { color: var(--prog); }
+.sub { color: var(--suave); margin: 0 0 16px; }
+.intro, .indice { background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; padding: 16px 20px; }
+.intro p, .intro li { margin: 6px 0; }
+.legenda { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: .9rem; }
+.legenda span { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--borda); }
+.numeros { display: flex; gap: 24px; flex-wrap: wrap; margin: 12px 0 0; font-size: .95rem; color: var(--suave); }
+.numeros strong { color: var(--texto); font-size: 1.15rem; }
+.indice ol { margin: 0; padding-left: 22px; }
+.indice li { margin: 3px 0; }
+/* ── O CHAT: programador à DIREITA, agente à ESQUERDA ───────────────────────────────────────────── */
+.conversa { display: flex; flex-direction: column; gap: 6px; }
+.fala { position: relative; max-width: 78%; background: var(--superficie); border: 1px solid var(--borda);
+        border-radius: 16px; padding: 9px 15px 10px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+.fala header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: .8rem; margin-bottom: 2px; }
+.fala .quem { font-weight: 700; }
+.fala .num { background: var(--prog); color: #fff; border-radius: 999px; padding: 0 9px; font-weight: 600; }
+.fala .hora { color: var(--suave); }
+
+/* Programador: balão azul à direita, "bico" no canto inferior direito. */
+.programador { align-self: flex-end; background: var(--prog-fundo); border-color: color-mix(in srgb, var(--prog) 35%, transparent);
+               border-bottom-right-radius: 4px; }
+.programador header { justify-content: flex-end; }
+.programador .quem { color: var(--prog); }
+.programador[id] { margin-top: 30px; }          /* cada PEDIDO novo abre um bloco, com espaço antes */
+.texto-pedido { white-space: pre-wrap; font-size: 1.02rem; }
+.resposta-pergunta p { margin: 4px 0; }
+
+/* Agente: balão neutro à esquerda, "bico" no canto inferior esquerdo. */
+.agente, .pergunta { align-self: flex-start; border-bottom-left-radius: 4px; }
+.agente .quem { color: var(--agente); }
+.pergunta { background: var(--pergunta-fundo); border-color: color-mix(in srgb, var(--pergunta) 40%, transparent); }
+.pergunta .quem { color: var(--pergunta); }
+
+@media (max-width: 700px) { .fala { max-width: 94%; } }
+.questao { margin: 8px 0 14px; }
+.chip { display: inline-block; font-size: .78rem; border: 1px solid var(--pergunta); color: var(--pergunta); border-radius: 999px; padding: 0 8px; }
+.enunciado { font-weight: 600; margin: 6px 0; }
+.opcoes { margin: 0; padding-left: 20px; }
+.opcoes li { margin: 4px 0; }
+.opcoes li span { display: block; color: var(--suave); font-size: .9rem; }
+.opcoes li.escolhida strong::after { content: "  ✔ escolhida"; color: var(--agente); font-size: .85rem; }
+.bastidores { align-self: flex-start; color: var(--suave); font-size: .8rem; margin: 0 0 4px 14px; padding: 1px 10px;
+              border-left: 2px dashed var(--borda); }
+.fim-turno { align-self: center; color: var(--suave); font-size: .75rem; margin: 8px 0 0; padding: 2px 12px;
+             border: 1px solid var(--borda); border-radius: 999px; background: var(--superficie); }
+.fim-turno::before, .fim-turno::after { content: " — "; }
+.md p { margin: 6px 0; }
+.md ul, .md ol { margin: 6px 0; padding-left: 22px; }
+.md table { border-collapse: collapse; margin: 8px 0; font-size: .9rem; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--borda); padding: 4px 8px; vertical-align: top; }
+.md th { background: var(--codigo-fundo); }
+.md h1, .md h2, .md h3 { margin: 14px 0 6px; font-size: 1.05rem; }
+.md blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--borda); color: var(--suave); }
+code.md-inline, .md code { background: var(--codigo-fundo); border-radius: 4px; padding: 0 4px; font: .88em Consolas, "Cascadia Code", monospace; }
+.md pre { background: var(--codigo-fundo); border: 1px solid var(--borda); border-radius: 6px; padding: 10px 12px; overflow-x: auto;
+           font: .85rem/1.5 Consolas, "Cascadia Code", monospace; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+pre.md-code { position: relative; background: var(--codigo-fundo); border: 1px solid var(--borda); border-radius: 6px; padding: 22px 12px 10px; overflow-x: auto; font: .85rem/1.5 Consolas, "Cascadia Code", monospace; }
+pre.md-code code { background: none; padding: 0; }
+.code-lang { position: absolute; top: 2px; right: 8px; font-size: .7rem; color: var(--suave); text-transform: uppercase; }
+.code-row { display: block; }
+.hljs-keyword, .hljs-built_in, .hljs-literal { color: #8250df; }
+.hljs-string, .hljs-attr { color: #0a7d32; }
+.hljs-comment, .hljs-doctag { color: #6e7781; font-style: italic; }
+.hljs-number { color: #b35900; }
+.hljs-title, .hljs-name, .hljs-tag { color: #0550ae; }
+@media (prefers-color-scheme: dark) {
+  .hljs-keyword, .hljs-built_in, .hljs-literal { color: #d2a8ff; }
+  .hljs-string, .hljs-attr { color: #7ee787; }
+  .hljs-number { color: #ffa657; }
+  .hljs-title, .hljs-name, .hljs-tag { color: #79c0ff; }
+}
+footer { color: var(--suave); font-size: .85rem; margin-top: 40px; text-align: center; }
+@media print { .fala { break-inside: avoid; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Diálogo entre o programador e o agente de IA</h1>
+<p class="sub">Como o projeto <strong>Treinamento</strong> foi construído, pedido a pedido · Sessão exportada em 09/11/2026 14:04</p>
+
+<div class="intro">
+  <p>Este documento mostra a <strong>conversa</strong> entre um programador e um agente de IA (Claude Code, operado pelo
+  Tootega Cockpit) durante a construção deste projeto. Ficaram só as falas: o que o programador <strong>pediu</strong>,
+  o que o agente <strong>explicou e decidiu</strong> e as <strong>perguntas</strong> que o agente fez quando a decisão era do programador.</p>
+  <p>Foram retirados o raciocínio interno do agente e os detalhes técnicos de cada ação (comandos, saídas de terminal,
+  conteúdo dos arquivos). No lugar deles aparece uma linha <em>"⚙ Nos bastidores"</em> resumindo o que foi feito naquele trecho.</p>
+  <p><strong>O que observar ao ler:</strong></p>
+  <ul>
+    <li>como um pedido curto vira trabalho grande, e como o agente <strong>explora antes de agir</strong>;</li>
+    <li>quando o agente <strong>pergunta</strong> e quando decide sozinho, deixando a decisão registrada;</li>
+    <li>como o programador <strong>corrige o rumo</strong> no meio do caminho, com mensagens curtas;</li>
+    <li>como o agente <strong>prova</strong> o que diz (compilou, testou, consultou) e <strong>admite os próprios erros</strong>.</li>
+  </ul>
+  <div class="legenda"><span>👤 Programador</span><span>🤖 Agente de IA</span><span>❓ Pergunta do agente</span><span>⚙ Bastidores (resumo)</span></div>
+  <div class="numeros">
+    <div><strong>15</strong> pedidos do programador</div>
+    <div><strong>105</strong> mensagens do agente</div>
+    <div><strong>489</strong> ações nos bastidores</div>
+  </div>
+</div>
+
+<h2>Os pedidos</h2>
+<nav class="indice"><ol><li><a href="#pedido-1">Crie nesta pasta a estrutura de back, de front, do DASE e do Claude, para um projeto com padrões próximos dest…</a></li><li><a href="#pedido-2">Crie os projetos de testes do back e do front; no back, de Unidade e de Integração.</a></li><li><a href="#pedido-3">Adicione o Scalar, sem o Swagger.</a></li><li><a href="#pedido-4">Amplie o README: descreva os padrões e as boas práticas usados no projeto e por que foram usados; expanda as d…</a></li><li><a href="#pedido-5">Mude o banco para MySQL (localhost, usr: root, pwd: senhas, db: casali). Pode remover tudo do LocalDB, e os te…</a></li><li><a href="#pedido-6">Neste caso, deve-se remover o MCP do LocalDB também.</a></li><li><a href="#pedido-7">Adicione os projetos de testes, em C#, à solução.</a></li><li><a href="#pedido-8">Explique o que é o CLAUDE.md, o que tem nele e para que serve.</a></li><li><a href="#pedido-9">Não vamos usar exemplos como este; ao citar um exemplo, cite um prompt para a IA fazer:</a></li><li><a href="#pedido-10">Crie dois exemplos de procedure/function do banco de dados:</a></li><li><a href="#pedido-11">Crie um relatório e acrescente-o ao menu, para gerar o resultado em CSV e PDF.</a></li><li><a href="#pedido-12">Explique no README o porquê de criar um mini engine de relatório/exportação: fale das vantagens do reaproveita…</a></li><li><a href="#pedido-13">Renomeie &quot;Treinamento.Relatorios&quot; para &quot;Treinamento.Core&quot;.</a></li><li><a href="#pedido-14">Incluindo a pasta.</a></li><li><a href="#pedido-15">Configure o .gitignore e faça o commit de tudo.</a></li></ol></nav>
+
+<h2>A conversa</h2>
+<div class="conversa">
+<section class="fala programador" id="pedido-1">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 1</span><span class="hora">09/11/2026, 10:47:26</span></header>
+  <div class="texto-pedido">Crie nesta pasta a estrutura de back, de front, do DASE e do Claude, para um projeto com padrões próximos deste: &quot;D:\Tootega\Source\TootegaERP&quot;. Não usará nenhuma framework; usará o DASE: copie os templates e refatore-os para usar uma framework, o EF padrão.
+O front será em React, com uma framework básica.
+Crie os projetos e as soluções em C#; o Launcher e a slnx devem ficar na raiz do projeto.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou começar explorando o projeto de referência e a pasta atual.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 4 ações (3 comandos, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou ler os templates do DASE (são o núcleo da refatoração).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 8 ações (4 comandos, 3 leituras, 1 busca)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Estou mapeando o TootegaERP (templates DASE, csproj, DbContext). Agora vou verificar o estado do MCP do DASE e a estrutura do front.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 operação no DASE, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>DASE conectado ao workspace <code>Treinamento</code> — vou poder gerar código de verdade para validar os templates. Verificando SDKs.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 comandos)</div><section class="fala pergunta"><header><span class="quem">🤖 Agente de IA · pergunta</span></header><div class="questao"><span class="chip">Banco</span><p class="enunciado">Qual banco o projeto Treinamento usará com o EF Core padrão?</p><ul class="opcoes"><li class="escolhida"><strong>SQL Server / LocalDB (Recomendado)</strong><span>Microsoft.EntityFrameworkCore.SqlServer; dev em LocalDB (já há MCP do LocalDB na máquina), sem instalar nada.</span></li><li class=""><strong>PostgreSQL</strong><span>Npgsql.EntityFrameworkCore.PostgreSQL, igual ao provedor principal do TootegaERP; exige Postgres rodando.</span></li><li class=""><strong>Os dois provedores</strong><span>Escolha por configuração, com dois assemblies de migração como no TootegaERP (mais estrutura).</span></li></ul></div><div class="questao"><span class="chip">Módulo</span><p class="enunciado">As pastas Back/Modulo.* já existem. Que nome e sigla o módulo deve ter (namespace e prefixo das tabelas)?</p><ul class="opcoes"><li class="escolhida"><strong>Manter Modulo / MOD (Recomendado)</strong><span>Projetos Modulo.Common/Service/Infra/API, tabelas MODx&lt;Nome&gt;, contexto MODxDBContext.</span></li><li class=""><strong>Treinamento / TRN</strong><span>Renomeia as pastas para Treinamento.*; tabelas TRNx&lt;Nome&gt;, contexto TRNxDBContext.</span></li></ul></div></section><section class="fala programador resposta-pergunta"><header><span class="quem">👤 Programador · resposta</span></header><p><span class="chip">Banco</span> SQL Server / LocalDB (Recomendado)</p><p><span class="chip">Módulo</span> Manter Modulo / MOD (Recomendado)</p></section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Decisões registradas: SQL Server/LocalDB e módulo <code>Modulo</code>/<code>MODx</code>. Agora crio a estrutura do back.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 9 ações (9 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora a pasta <code>.DASE</code>: copio a especificação e reescrevo templates e mapa de tipos para EF Core padrão.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 comandos, 1 arquivo criado)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora os templates refatorados.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 14 ações (14 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora o código escrito à mão do módulo (DbContext, portas, serviço, injeção) e o host.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 13 ações (12 arquivos criados, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Back pronto. Agora crio o MER pelo MCP do DASE para validar a geração.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 12 ações (12 operações no DASE)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Criei o <code>MER-Modulo.dsorm</code> com duas tabelas de exemplo (lookup <code>MODxSituacao</code> e entidade <code>MODxExemplo</code>); agora renomeio as PKs e adiciono os campos.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 19 ações (18 operações no DASE, 1 busca)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Geração do DASE com os templates novos funcionou (10 arquivos). Conferindo o código gerado.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Geração correta e em EF puro. Ajuste cosmético: colar os comentários de template ao bloco seguinte para eliminar linhas em branco sobrando.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (3 comandos, 1 operação no DASE, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Compila sem erro. Há aviso de vulnerabilidade num pacote transitivo do SqlClient; vou fixar a versão corrigida pela gestão central.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 comandos, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Migração gerada. Anotado o pedido: menu sanfona no front, com boas práticas de mercado. Conferindo a migração antes de ir ao front.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Banco: tipos, precisão e seed da lookup corretos. Agora uma fatia vertical de exemplo (DTO → porta → serviço → repositório → controller) para o front consumir.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 6 ações (6 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Ajustes: recurso inexistente vira 404 (não 422), e a Infra ganha sua própria raiz de composição (o repositório é <code>internal</code>).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 4 ações (4 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Anotado: o menu virá de uma lista estática servida pelo back (<code>GET /api/menu</code>), e o front só o renderiza.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 6 ações (4 arquivos criados, 2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Back compila limpo (0 avisos). Agora o front: consulto as versões atuais dos pacotes.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Anotado: CRUD completo para <code>MODxExemplo</code> — falta a exclusão no back; adiciono agora e depois faço as telas (lista, inclusão, edição, exclusão com confirmação).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (5 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Para o formulário não cravar as opções de situação no front, exponho a lookup pelo back.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Back com CRUD completo e compilando. Agora o front em <code>Front/App</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 10 ações (9 arquivos criados, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Enquanto instala, escrevo o núcleo do front (cliente HTTP, menu sanfona, casca).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 6 ações (6 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Dependências instaladas. Agora o componente da sanfona (padrão WAI-ARIA Accordion: teclado, <code>aria-expanded</code>, foco fora de seções fechadas).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora a casca (layout responsivo com gaveta no celular) e os componentes básicos de UI.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 13 ações (12 arquivos criados, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Anotado: <code>.claude</code> com skills (DASE, front e as demais necessárias) e <code>CLAUDE.md</code> com os padrões. Termino o front primeiro (páginas, rotas, estilos) e depois faço essa parte.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 17 ações (12 arquivos criados, 3 comandos, 2 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Front compila; corrigindo um aviso do lint (setState dentro de efeito) e o <code>__dirname</code> do Vite.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 edições, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Front: build, lint e os 4 testes do menu passam. Ajuste mínimo no import do vitest e sigo para <code>.claude</code>, skills e <code>CLAUDE.md</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (3 arquivos criados, 1 edição, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora <code>CLAUDE.md</code>, <code>settings.json</code>, <code>README.md</code> e os arquivos de raiz.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (5 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Validação final: rebuild completo do back e do front.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>A estrutura está criada e compila. O back terminou o rebuild completo com 0 erros e 0 avisos, e no front build, lint e os 4 testes do menu sanfona passam. Não subi o back nem o front, então as telas e os endpoints ainda não foram exercitados contra um banco de verdade.</p>
+<p><strong>Raiz</strong></p>
+<ul>
+<li><code>Treinamento.slnx</code> fica na raiz do repositório. Dentro da solução, o Launcher está no topo e os 4 projetos do módulo na pasta <code>/Modulo/</code>.</li>
+<li>Também criei <code>global.json</code>, <code>README.md</code>, <code>.gitignore</code> e <code>.gitattributes</code>.</li>
+</ul>
+<p><strong>Back</strong> (.NET 10, EF Core 10, SQL Server/LocalDB)</p>
+<ul>
+<li><strong>Organização:</strong> mantive as pastas <code>Modulo.*</code> que você já tinha, com prefixo de tabela <code>MODx</code>, nas camadas Common → Service → Infra → API, mais o <code>Launcher</code>.</li>
+<li><strong>Pacotes:</strong> as versões ficam num lugar só, <code>Back/Directory.Packages.props</code>. Ali também fixei uma versão corrigida do <code>System.Security.Cryptography.Pkcs</code>, que vinha pelo SqlServer com aviso de vulnerabilidade.</li>
+<li><strong>CRUD de Exemplo completo:</strong> DTOs, porta, serviço que valida tudo e devolve todos os erros por campo (HTTP 422), repositório e <code>ExemploController</code> com GET, POST, PUT e DELETE. Registro inexistente responde 404.</li>
+<li><strong>Menu estático:</strong> está em <code>Back/Launcher/Menu/MenuEstatico.cs</code> e é servido em <code>GET /api/menu</code>.</li>
+<li><strong>Opções de situação:</strong> saem do enum em <code>GET /api/modulo/situacoes</code>, para o front não fixar nada no código.</li>
+<li><strong>Auditoria:</strong> as datas e os usuários de criação e alteração são preenchidos automaticamente ao gravar.</li>
+<li><strong>Migração:</strong> a <code>InicialModulo</code> foi gerada e conferida (tamanho 120, decimal(18,2), dados iniciais da lookup). O EF confirma que não há mudança pendente no modelo, e o Launcher aplica a migração na inicialização.</li>
+</ul>
+<p><strong>DASE</strong></p>
+<ul>
+<li><code>MCP_API_SPEC.md</code> copiado, <code>ORM.Types.json</code> refeito e os templates de <code>csharp-efcore</code> refatorados para EF Core padrão:
+<ul>
+<li>a classe base de auditoria e o suporte às lookups agora são gerados dentro do módulo;</li>
+<li>os tipos de coluna viraram chamadas do EF (<code>.HasMaxLength(120)</code>, <code>.HasPrecision(18, 2)</code>) em vez de tipos fixos;</li>
+<li>o controle de inquilino e o cache, que eram da framework Tootega, foram retirados.</li>
+</ul>
+</li>
+<li>Criei <code>Back/MER-Modulo.dsorm</code> pelo MCP, com a lookup <code>MODxSituacao</code> e a tabela <code>MODxExemplo</code>. A geração pelo DASE produziu código que compila.</li>
+</ul>
+<p><strong>Front</strong> (<code>Front/App</code>: React 19, TypeScript estrito, Vite, React Router 7, TanStack Query, CSS Modules)</p>
+<ul>
+<li><strong>Menu sanfona</strong> montado com o que vem de <code>/api/menu</code>:
+<ul>
+<li>acessível, seguindo o padrão WAI-ARIA de accordion, com navegação pelas setas, Home e End;</li>
+<li>lembra quais seções estavam abertas e abre sozinho a seção da página atual;</li>
+<li>vira gaveta em telas pequenas.</li>
+</ul>
+</li>
+<li><strong>Base reaproveitável</strong> em <code>src/core</code>: um cliente HTTP único que mostra o erro do servidor e marca cada campo recusado, mais os componentes de aviso, campo, confirmação e carregamento.</li>
+<li><strong>CRUD de Exemplo:</strong> lista com busca, inclusão, edição e exclusão com confirmação. As telas dos módulos carregam sob demanda.</li>
+<li><strong>Portas:</strong> front em 3010, chamando o back em 6010.</li>
+</ul>
+<p><strong>Claude</strong></p>
+<ul>
+<li><code>CLAUDE.md</code> com as regras de padrões e boas práticas.</li>
+<li><code>.claude/settings.json</code>, que libera as consultas do DASE e o build e impede editar <code>.dsorm</code> à mão.</li>
+<li>Três skills: <code>treinamento-dase</code>, <code>treinamento-front</code> e <code>treinamento-back</code>, esta última com o passo a passo de um CRUD novo.</li>
+</ul>
+<p>Para rodar, use <code>dotnet run --project Back/Launcher</code> e, em outro terminal, <code>cd Front/App</code> e <code>npm run dev</code>. Na primeira subida o back cria a base <code>Treinamento</code> no LocalDB.</p>
+<p>Seu <code>dotnet-ef</code> global está na 10.0.9 e o EF do projeto na 10.0.13. Funciona, mas avisa a cada comando; <code>dotnet tool update -g dotnet-ef</code> resolve.</p>
+</div></section><div class="fim-turno">fim do turno · durou 17:11</div><section class="fala programador" id="pedido-2">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 2</span><span class="hora">09/11/2026, 11:05:27</span></header>
+  <div class="texto-pedido">Crie os projetos de testes do back e do front; no back, de Unidade e de Integração.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou verificar as versões disponíveis dos pacotes de teste antes de montar os projetos.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 7 ações (3 edições, 3 arquivos criados, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Ajuste: as propriedades de projeto de teste precisam estar no <code>.props</code> (avaliado antes do SDK), não no <code>.targets</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 comando, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora os testes unitários do back.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 7 ações (7 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora a integração: fábrica da API com base LocalDB descartável e o fluxo HTTP completo.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 10 ações (7 arquivos criados, 2 edições, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O Launcher está no ar (PID 38668, provavelmente seu) e trava a pasta <code>bin</code> dele. Não vou derrubá-lo: compilo os testes numa pasta de saída separada em <code>$env:TEMP</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 7 ações (3 comandos, 2 leituras, 2 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Os 21 unitários passam. Agora os de integração, contra o LocalDB (base descartável).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Integração: 10 de 10. Confiro que a base descartável foi mesmo criada no nome de teste e apagada no fim.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 consulta ao banco)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Base de teste apagada; só sobrou a <code>Treinamento</code> do seu Launcher. Agora o front: utilitários de teste e testes unitários das telas e do cliente HTTP.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 8 ações (7 arquivos criados, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Front unitário: 21 de 21. Agora o projeto E2E separado, <code>Front/Tests</code> (Playwright).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 7 ações (6 arquivos criados, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>E2E: 13 casos listados e com tipos verificados (não executados — ver abaixo). Confiro build e lint do <code>Front/App</code> com os testes novos.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Tudo verde. Atualizo a documentação (skills, <code>CLAUDE.md</code>, <code>README.md</code>) com os projetos de teste e como rodá-los.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 7 ações (6 edições, 1 arquivo criado)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Criei os quatro projetos de teste: unitário e integração no back, Vitest e Playwright (E2E) no front. Rodei os de back e os unitários de front e passaram; o E2E ainda não foi executado.</p>
+<table>
+<thead>
+<tr>
+<th>Projeto</th>
+<th>O que testa</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Back/Modulo.Test.Unit</code></td>
+<td>Regras do <code>ServicoExemplo</code> (com repositório falso), o repositório real, as datas e usuários de auditoria, a proibição de exclusão em cascata e os dados iniciais da lookup</td>
+<td>21 de 21 passam</td>
+</tr>
+<tr>
+<td><code>Back/Modulo.Test.Integration</code></td>
+<td>A aplicação inteira contra o LocalDB: migrações, tamanhos e precisão das colunas, saúde, menu, CRUD completo pela API e respostas 422 e 404</td>
+<td>10 de 10 passam</td>
+</tr>
+<tr>
+<td><code>Front/App</code> (Vitest)</td>
+<td>Cliente HTTP, <code>Campo</code>, menu sanfona, lista de exemplos (busca, estados, exclusão com confirmação) e formulário (inclusão, edição, erros marcados por campo, registro inexistente)</td>
+<td>21 de 21 passam; build e lint limpos</td>
+</tr>
+<tr>
+<td><code>Front/Tests</code> (Playwright)</td>
+<td>Menu sanfona no desktop e no celular, incluindo teclado e gaveta, e o CRUD de exemplo de ponta a ponta</td>
+<td>13 casos, só listados e com tipos conferidos</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Defeito corrigido:</strong> os testes acharam um erro real. O <code>RepositorioExemplo.ObterAsync</code> falhava sempre, inclusive no SQL Server, porque a consulta filtrava depois de converter o resultado em DTO, e o EF não consegue gerar SQL para isso. Agora o filtro vem antes da conversão (<code>Projetar(...)</code>).</li>
+<li><strong>Base de teste da integração:</strong> cada execução cria uma base própria (<code>Treinamento_Teste_&lt;guid&gt;</code>) pelas migrações e a apaga no fim. Conferi no LocalDB que nenhuma ficou para trás; só restou a <code>Treinamento</code>, que é a sua.</li>
+<li><strong>Seu Launcher estava no ar (PID 38668):</strong> ele trava a pasta <code>bin</code> dele, e por isso o build da solução inteira falha. Não derrubei o processo. Compilei os testes numa pasta separada em <code>$env:TEMP</code> e rodei de lá; deixei esse contorno escrito na skill de testes.</li>
+<li><strong>E2E:</strong> não executei, porque ele precisa do back e do front no ar e o <code>CLAUDE.md</code> diz que quem sobe a aplicação é você. Se os dois já estiverem rodando, ele os aproveita; senão sobe ambos com a base <code>Treinamento_E2E</code> e os derruba no fim. Na primeira vez:
+<pre><code class="language-powershell">cd Front/Tests; npm run instalar-navegadores; npm test
+</code></pre>
+</li>
+</ul>
+<p><strong>Configuração comum:</strong> o que todo projeto de teste do back precisa (pacotes e propriedades) fica em <code>Back/Directory.Build.props</code> e <code>Back/Directory.Build.targets</code>, com as versões em <code>Directory.Packages.props</code>. Um projeto de teste novo só declara o que é dele. Os dois projetos entraram na <code>Treinamento.slnx</code>, na pasta <code>/Modulo/Test/</code>.</p>
+<p><strong>Documentação:</strong> criei a skill <code>.claude/skills/treinamento-testes</code>, com o que cada projeto prova, as convenções, os utilitários de teste e os comandos. Também atualizei o <code>CLAUDE.md</code>, para que integração e E2E só rodem quando você pedir, e o <code>README.md</code>.</p>
+</div></section><div class="fim-turno">fim do turno · durou 6:29</div><section class="fala programador" id="pedido-3">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 3</span><span class="hora">09/11/2026, 11:13:43</span></header>
+  <div class="texto-pedido">Adicione o Scalar, sem o Swagger.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou usar o OpenAPI nativo do .NET 10 (<code>Microsoft.AspNetCore.OpenApi</code>) com a interface do Scalar (<code>Scalar.AspNetCore</code>), sem Swashbuckle. Consultando versões.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 10 ações (5 edições, 3 arquivos criados, 1 comando, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora um teste de integração que garante o documento OpenAPI e a página do Scalar.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (1 edição, 1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O Launcher não está mais no ar, então também dá para compilar a solução inteira. Rodo os testes relacionados (documentação e launcher) e compilo tudo.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Passou. Registro na documentação.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (3 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O Scalar está adicionado, sem Swagger: o documento OpenAPI vem do gerador nativo do ASP.NET Core e o Scalar só o exibe. A solução compila com 0 erros e 0 avisos, e os 6 testes de integração relacionados passam.</p>
+<ul>
+<li><strong>Endereços:</strong> com o Launcher no ar, o Scalar fica em <code>http://localhost:6010/scalar</code> e o documento em <code>/openapi/v1.json</code>.</li>
+<li><strong>Quando aparece:</strong> só em desenvolvimento. A chave <code>DocumentacaoAPI:Habilitada</code> vem ligada em <code>appsettings.Development.json</code> e é desligada por padrão, então a documentação não fica exposta em produção.</li>
+<li><strong>Código:</strong> a configuração está em <code>Back/Launcher/Configuracao/DocumentacaoAPI.cs</code>. Ela define título, versão do build e uma descrição de como voltam os erros (422 com erros por campo, 404 para registro inexistente). O <code>Program.cs</code> só chama <code>AddDocumentacaoAPI</code> e <code>MapDocumentacaoAPI</code>.</li>
+<li><strong>Pacotes:</strong> <code>Microsoft.AspNetCore.OpenApi</code> 10.0.13 e <code>Scalar.AspNetCore</code> 2.19.0, com versões em <code>Directory.Packages.props</code>.</li>
+<li><strong>Testes:</strong> criei <code>DocumentacaoAPITestes</code> com três verificações. O documento lista todas as rotas dos controllers, <code>/scalar</code> responde com HTML e <code>/swagger</code> dá 404, o que impede alguém de trazer o Swagger de volta sem perceber.</li>
+<li><strong>Regras e documentação:</strong> registrei no <code>CLAUDE.md</code> e na skill <code>treinamento-back</code> que a documentação é OpenAPI nativo com Scalar e que Swagger é proibido. O <code>README.md</code> traz os endereços.</li>
+</ul>
+<p>O Scalar não passa pelo front: use a porta do back (6010), não a 3010, porque o proxy do Vite só repassa <code>/api</code>.</p>
+</div></section><div class="fim-turno">fim do turno · durou 1:05</div><section class="fala programador" id="pedido-4">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 4</span><span class="hora">09/11/2026, 11:18:36</span></header>
+  <div class="texto-pedido">Amplie o README: descreva os padrões e as boas práticas usados no projeto e por que foram usados; expanda as descrições para justificá-los, mas deixe claro que esta é apenas uma forma de fazer os trabalhos.
+Anote as ferramentas a serem instaladas no VS Code — DASE, DASE MCP, Cockpit e MSSQL LocalDB MCP —, para que serve cada uma delas e qual ganho trarão aos trabalhos.
+Este README deve ser escrito para o novato, aprendiz de C# .NET e do uso de IA no desenvolvimento; portanto, deve ter mais detalhes e mais explicações.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Antes de escrever, vou apurar o que é o Cockpit (o TootegaERP tem uma pasta <code>.cockpit</code>) e como os MCPs estão configurados, para não descrever nada de memória.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (3 comandos, 2 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Ampliei o <code>README.md</code> e criei o <code>.vscode/extensions.json</code>. Esse arquivo faz o VS Code oferecer as extensões a quem abrir o projeto.</p>
+<p>O texto foi escrito para quem está começando em C#/.NET e no uso de IA. Logo no início há um aviso em destaque de que esta é <strong>uma</strong> forma de fazer, não a única. Ao longo do documento, cada padrão vem com <strong>o que é</strong>, <strong>por que usamos</strong> e <strong>quais alternativas existem</strong>.</p>
+<ul>
+<li><strong>Ferramentas do VS Code (seção 3):</strong> a seção abre explicando o que é um MCP, com uma analogia. Depois, para cada ferramenta, diz o que faz, como ativar e qual o ganho no trabalho:
+<ul>
+<li><strong>DASE:</strong> o modelo de dados fica num lugar só e o código das tabelas é gerado a partir dele.</li>
+<li><strong>DASE MCP:</strong> a IA mexe no modelo pela própria ferramenta, nunca direto no arquivo, e você vê as mudanças no diagrama.</li>
+<li><strong>MSSQL LocalDB MCP:</strong> a IA consulta o banco para conferir o que fez, em vez de supor.</li>
+<li><strong>Cockpit:</strong> mostra cada passo da IA e as alterações antes de você aprovar, o que também ajuda a aprender a revisar.</li>
+<li><strong>Extensões de apoio:</strong> C# Dev Kit, ESLint, Vitest e Playwright.</li>
+</ul>
+</li>
+<li><strong>Padrões e boas práticas (seção 7):</strong> treze padrões justificados, entre eles os 4 projetos do back, uso de DTO, repositório, validação completa, mensagens de erro, geração pelo DASE, tabelas-lookup, auditoria, nomes, Scalar e as práticas do front.</li>
+<li><strong>Partes de apoio ao novato:</strong>
+<ul>
+<li>pré-requisitos, com o comando para conferir se cada um já está instalado;</li>
+<li>o caminho de um clique em &quot;Gravar&quot; até o banco;</li>
+<li>um tour pelas pastas;</li>
+<li>boas práticas com IA, como pedir o plano antes, revisar o que ela fez e exigir que ela confira antes de afirmar;</li>
+<li>a receita de uma tabela nova com CRUD completo;</li>
+<li>a pirâmide de testes, problemas comuns e um glossário.</li>
+</ul>
+</li>
+</ul>
+<p>Tudo o que o README diz sobre as extensões saiu dos manifestos instalados nesta máquina (nome, comandos e configurações). As versões encontradas são DASE 1.0.41925, DASE MCP 2.1.682, MSSQL LocalDB MCP 1.0.6 e Cockpit 1.0.278.</p>
+<p>Só consegui confirmar que o Cockpit está no Marketplace. Para as outras três, não sei se são públicas. Se forem distribuídas por VSIX interno, vale acrescentar ao README como obtê-las.</p>
+</div></section><div class="fim-turno">fim do turno · durou 2:38</div><section class="fala programador" id="pedido-5">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 5</span><span class="hora">09/11/2026, 11:23:57</span></header>
+  <div class="texto-pedido">Mude o banco para MySQL (localhost, usr: root, pwd: senhas, db: casali). Pode remover tudo do LocalDB, e os testes de integração passam a usar banco em memória.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou verificar o que há de MySQL nesta máquina e qual provedor EF Core suporta o EF 10.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O pacote é compatível (pede EF ≥ 10.0.12 e usamos 10.0.13). Começo pelos pacotes e pela conexão.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 6 ações (4 arquivos criados, 1 leitura, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>A validação da conexão precisa recusar string vazia também (não só ausente):</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 17 ações (6 comandos, 6 arquivos criados, 5 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Só um teste falhou, e por suposição minha: para banco em memória, o <code>DataSource</code> do SQLite vem vazio. Confiro pela string de conexão.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 edição, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>35 de 35 (23 unitários + 12 de integração). Confiro a sintaxe do filtro no novo <code>dotnet test</code>, para documentar certo.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Filtro funciona. Agora varro o repositório atrás de referências a LocalDB, SQL Server e MSSQL.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 busca)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Faço as substituições, começando por código e configuração.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora <code>CLAUDE.md</code> e a skill de testes (que tinha uma seção inteira de LocalDB).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 4 ações (2 leituras, 1 busca, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Escapes de crase no PowerShell atrapalharam a substituição na skill. As quatro trocas do <code>CLAUDE.md</code> passaram; reescrevo a skill de testes inteira, que é mais seguro.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 buscas, 1 arquivo criado)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p><code>CLAUDE.md</code> correto. Como a integração agora é rápida e não depende de banco, só o E2E continua restrito a pedido:</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 buscas, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Acrescento à skill do back as particularidades do MySQL:</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (2 edições, 1 busca)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora o README, trecho por trecho.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 leitura, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Acrescento ao README a justificativa didática da escolha do MySQL e do banco em memória nos testes, além de um erro comum de credencial:</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (3 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Varredura final e validação completa: build, testes do back, testes, build e lint do front, e verificação de tipos do E2E.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 busca, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O banco agora é o MySQL (<code>localhost</code>, usuário <code>root</code>, senha <code>senhas</code>, base <code>casali</code>), e os testes de integração rodam em SQLite em memória. A solução compila com 0 erros e 0 avisos. Passam os 35 testes do back e os 21 do front, além do build e do lint do front e da checagem de tipos do E2E.</p>
+<p>Confirmei a conexão com as credenciais só lendo o histórico de migrações; não gravei nada na <code>casali</code>. A migração <code>InicialModulo</code> está pendente e será aplicada quando você subir o Launcher.</p>
+<p><strong>Banco</strong></p>
+<ul>
+<li><strong>Provedor:</strong> usei o oficial da Oracle, <code>MySql.EntityFrameworkCore</code> 10.0.12. O Pomelo, mais popular, não tem versão para o EF Core 10.</li>
+<li><strong>Conflito de versão:</strong> esse provedor trazia uma versão um pouco mais antiga de uma biblioteca do EF, e o build acusava conflito. Fixei a versão em <code>Directory.Packages.props</code>.</li>
+<li><strong>Senha:</strong> fica só em <code>appsettings.Development.json</code>; o <code>appsettings.json</code> ficou sem senha. Se a conexão estiver vazia, o boot falha dizendo onde configurar.</li>
+<li><strong>Migração:</strong> troquei a do SQL Server por uma gerada para o MySQL e conferi os tipos de coluna.</li>
+</ul>
+<p><strong>Testes de integração em memória</strong></p>
+<ul>
+<li>O banco é trocado por SQLite em memória, criado a partir do modelo. Eles não precisam mais do MySQL ligado e nunca tocam a <code>casali</code>.</li>
+<li>Desliguei o paralelismo nesse projeto, porque todos os testes compartilham uma única conexão.</li>
+<li>Novo <code>BancoEmMemoriaTestes</code>, que confirma que a corrida não caiu no MySQL de desenvolvimento.</li>
+<li>Como nenhum teste do back aplica mais as migrações, criei <code>MigracoesTestes</code> (unitário). Ele monta o modelo com o provedor MySQL, sem conectar, e falha se alguém mudar o MER e esquecer a migração.</li>
+</ul>
+<p><strong>LocalDB removido</strong></p>
+<ul>
+<li>Foram removidos o <code>appsettings.Testing.json</code> e o teste de schema do LocalDB.</li>
+<li>Também tirei a recomendação da extensão do MCP do LocalDB no VS Code e a seção dela no README; a extensão continua instalada na sua máquina.</li>
+<li>Atualizei os textos do <code>CLAUDE.md</code>, das skills, do README e do front.</li>
+<li>O E2E agora usa a base MySQL <code>casali_e2e</code>, separada da de desenvolvimento.</li>
+<li>Uma varredura no repositório não encontrou mais nenhuma referência ao LocalDB.</li>
+</ul>
+<p><strong>Correção que surgiu no caminho:</strong> os comandos <code>dotnet test</code> que eu tinha documentado não funcionariam no .NET 10. Ele exige escolher o motor de testes novo, então incluí isso no <code>global.json</code>. A forma certa agora é <code>dotnet test --project &lt;projeto&gt;</code> ou <code>--solution Treinamento.slnx</code>, com filtro por <code>--filter-class</code>; testei e corrigi README e skills.</p>
+<p><strong>Também no README:</strong> uma seção explicando por que MySQL com esse provedor e por que SQLite em memória nos testes, com o custo dessa escolha e as alternativas, além de três problemas comuns de MySQL.</p>
+<p>O E2E não foi executado: ele precisa do MySQL, do back e do front no ar, e só roda quando você pedir.</p>
+</div></section><div class="fim-turno">fim do turno · durou 5:55</div><section class="fala programador" id="pedido-6">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 6</span><span class="hora">09/11/2026, 11:30:30</span></header>
+  <div class="texto-pedido">Neste caso, deve-se remover o MCP do LocalDB também.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Primeiro vou ver onde o MCP do LocalDB está registrado, porque isso decide se a remoção afeta só este projeto ou todos.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 comandos)</div><section class="fala pergunta"><header><span class="quem">🤖 Agente de IA · pergunta</span></header><div class="questao"><span class="chip">Escopo MCP</span><p class="enunciado">O MCP mssql-localdb está registrado no escopo de USUÁRIO do Claude Code (vale para todos os projetos, inclusive o TootegaERP, que usa LocalDB). Como removê-lo?</p><ul class="opcoes"><li class=""><strong>Só no Treinamento (Recomendado)</strong><span>Bloqueia as tools mcp__mssql-localdb pelo .claude/settings.json deste projeto (versionado). O TootegaERP e os demais continuam usando o MCP normalmente.</span></li><li class=""><strong>Remover de todos os projetos</strong><span>Executa `claude mcp remove mssql-localdb -s user`. Some de TODOS os projetos, inclusive do TootegaERP; para voltar, reregistrar pela extensão.</span></li><li class=""><strong>Os dois</strong><span>Remove do escopo de usuário e também deixa o bloqueio no settings do Treinamento, para o caso de alguém registrá-lo de novo.</span></li></ul></div></section><section class="fala programador resposta-pergunta"><header><span class="quem">👤 Programador · resposta</span></header><p><span class="chip">Escopo MCP</span> Remover da lista de instalação e do README.</p></section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Entendido: tirar da lista de instalação e do README, sem mexer no registro do Claude Code. Isso foi feito no passo anterior; confiro no repositório inteiro.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 4 ações (3 buscas, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O MCP do LocalDB já não aparece na lista de instalação nem no README; isso foi feito na mudança para o MySQL, e conferi agora no repositório inteiro.</p>
+<ul>
+<li><strong>Lista de instalação:</strong> o <code>.vscode/extensions.json</code> recomenda só DASE, DASE MCP, Cockpit, C# Dev Kit, ESLint, Vitest e Playwright.</li>
+<li><strong>README:</strong> a seção do MCP do LocalDB foi removida e as seguintes foram renumeradas (Cockpit virou 3.4, outras extensões 3.5). O sumário e a tabela da seção 8.1 citam só o MCP do DASE.</li>
+<li><strong>Resto do projeto:</strong> fora as pastas geradas, não sobra nenhuma menção a LocalDB ou MSSQL.</li>
+</ul>
+<p>As únicas ocorrências estão em <code>.cockpit/TimeLine/</code>, que é o histórico das sessões gravado pelo Cockpit. É registro desta conversa, não documentação do projeto, então não mexi.</p>
+<p>Como você pediu, o MCP continua registrado no Claude Code no escopo de usuário e segue funcionando no TootegaERP e nos outros projetos. Se um dia quiser que a IA nem consiga usá-lo neste projeto, basta acrescentar <code>&quot;mcp__mssql-localdb&quot;</code> na lista <code>deny</code> do <code>.claude/settings.json</code>.</p>
+</div></section><div class="fim-turno">fim do turno · durou 0:59</div><section class="fala programador" id="pedido-7">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 7</span><span class="hora">09/11/2026, 11:35:51</span></header>
+  <div class="texto-pedido">Adicione os projetos de testes, em C#, à solução.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou conferir o estado atual da solução.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 leitura, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Os dois projetos de teste em C# já estão na <code>Treinamento.slnx</code>; entraram quando os criei, então não precisei mudar nada agora:</p>
+<pre><code>Treinamento.slnx
+├── Launcher                         Back/Launcher
+├── Modulo/
+│   ├── Modulo.API
+│   ├── Modulo.Common
+│   ├── Modulo.Infra
+│   ├── Modulo.Service
+│   └── Test/
+│       ├── Modulo.Test.Unit         Back/Modulo.Test.Unit
+│       └── Modulo.Test.Integration  Back/Modulo.Test.Integration
+└── Solution Items/                  global.json, CLAUDE.md, README.md, Directory.*.props/targets, MER-Modulo.dsorm
+</code></pre>
+<p>O <code>dotnet sln Treinamento.slnx list</code> confirma os 7 projetos C#, os mesmos 7 <code>.csproj</code> que existem em <code>Back/</code>. O <code>dotnet test --solution Treinamento.slnx</code> já roda os dois de teste: 35 testes, todos passando na última execução.</p>
+<p>Se eles não aparecem no seu editor, provavelmente a solução está aberta numa versão antiga em cache. Recarregue a solução no Visual Studio ou no Solution Explorer do C# Dev Kit, no VS Code.</p>
+<p>Se preferir outra organização, por exemplo uma pasta <code>/Testes/</code> no topo da solução em vez de <code>/Modulo/Test/</code>, me diga que eu ajusto.</p>
+</div></section><div class="fim-turno">fim do turno · durou 0:01</div><section class="fala programador" id="pedido-8">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 8</span><span class="hora">09/11/2026, 11:42:13</span></header>
+  <div class="texto-pedido">Explique o que é o CLAUDE.md, o que tem nele e para que serve.
+Liste as skills e explique o que cada uma faz e por quê.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Para descrever o conteúdo atual, e não de memória, leio os arquivos como estão agora.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 leitura, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><h1 id="o-claude.md">O <code>CLAUDE.md</code></h1>
+<h2 id="o-que-e">O que é</h2>
+<p>É um arquivo de texto em Markdown, na raiz do projeto, que o <strong>Claude Code lê automaticamente no início de toda conversa</strong>. Funciona como o &quot;manual do projeto&quot; entregue ao assistente antes de qualquer pedido. Sem ele, a cada conversa a IA começaria do zero: não saberia que o banco é MySQL nem que o módulo se divide em 4 projetos, e não saberia que é proibido editar o <code>.dsorm</code> à mão.</p>
+<p>Por ser carregado <strong>sempre</strong>, inteiro, ele ocupa espaço do <em>contexto</em> (a memória de trabalho da IA) em toda conversa. Por isso foi mantido curto, com 76 linhas, só com o que vale para <strong>qualquer</strong> tarefa. O detalhe fica nas skills.</p>
+<h2 id="o-que-tem-nele">O que tem nele</h2>
+<table>
+<thead>
+<tr>
+<th>Seção</th>
+<th>Conteúdo</th>
+<th>Para quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cabeçalho</strong></td>
+<td>o aviso de que é o &quot;núcleo&quot; e a lista das 4 skills, com a regra <em>&quot;em conflito, a skill manda&quot;</em></td>
+<td>indica à IA onde está o conhecimento detalhado e quem prevalece quando dois textos divergem</td>
+</tr>
+<tr>
+<td><strong>1. O que é</strong></td>
+<td>a stack (.NET 10, EF Core, MySQL, React…), o mapa de pastas, as portas (6010 e 3010) e o banco (<code>casali</code> em <code>localhost</code>)</td>
+<td>a IA se orienta sem precisar varrer o repositório a cada pedido</td>
+</tr>
+<tr>
+<td><strong>2. Regras de engenharia</strong></td>
+<td>um resumo, um item por linha: MER primeiro, 4 projetos por módulo, controller MVC, Scalar sem Swagger, nomenclatura, lookup, validação completa, erro nunca mudo, menu vindo do back, acessibilidade, versões centralizadas</td>
+<td>são as regras que valem em qualquer tarefa, para não serem violadas nem quando a skill correspondente não foi carregada</td>
+</tr>
+<tr>
+<td><strong>3. Como o assistente deve operar</strong></td>
+<td>idioma e UTF-8, qual shell usar, validar com fato, o que é &quot;validar&quot; (build com 0 avisos), quando rodar teste, não subir a aplicação, planejar antes, perguntar em vez de assumir, nunca commitar sem pedido, não quebrar o que já existe</td>
+<td>define o <strong>comportamento</strong> da IA, e não só o código: o que ela pode fazer sozinha e o que depende de você</td>
+</tr>
+</tbody>
+</table>
+<p>O texto foi escrito em tom <strong>binário</strong> de propósito (&quot;nunca&quot;, &quot;proibido&quot;, &quot;só a pedido&quot;). Regra com &quot;depende&quot; vira desculpa; regra sim/não é cumprida ou violada, e dá para cobrar.</p>
+<hr>
+<h1 id="as-skills.claudeskills">As skills (<code>.claude/skills/</code>)</h1>
+<h2 id="como-funcionam">Como funcionam</h2>
+<p>Cada skill é uma pasta com um <code>SKILL.md</code>, formado por duas partes:</p>
+<ol>
+<li><strong>O cabeçalho (<code>description</code>)</strong> fica sempre visível para a IA, como um índice. Ele diz <strong>quando</strong> a skill se aplica e inclui frases em português que podem aparecer no pedido (&quot;criar tabela&quot;, &quot;rodar os testes&quot;…).</li>
+<li><strong>O corpo</strong> só é <strong>carregado quando a tarefa casa com a descrição</strong>. Você também pode chamá-lo pelo nome, por exemplo <code>/treinamento-front</code>.</li>
+</ol>
+<p><strong>Por que existem, em vez de pôr tudo no <code>CLAUDE.md</code>:</strong> juntando as quatro, são cerca de 450 linhas. Carregar tudo em cada conversa gastaria contexto à toa, porque uma tarefa de tela não precisa saber como se cria uma PK no DASE. Separadas, a IA recebe <strong>o conhecimento certo na hora certa</strong>, e cada assunto tem <strong>uma fonte única</strong>, mais fácil de manter.</p>
+<h2 id="as-quatro-skills">As quatro skills</h2>
+<h3 id="treinamento-back-122-linhas">1. <code>treinamento-back</code> (122 linhas)</h3>
+<p><strong>O que faz:</strong> reúne as regras do back-end em C#.</p>
+<ul>
+<li><strong>Arquitetura:</strong> os 4 projetos (<code>Common ← Service ← Infra ← API</code>), a direção das dependências e como criar um módulo novo.</li>
+<li><strong>Nomenclatura:</strong> prefixo <code>MODx</code>, PK <code>&lt;Tabela&gt;ID</code>, siglas maiúsculas, parâmetro <code>p…</code>.</li>
+<li><strong>CRUD novo passo a passo:</strong> os 9 passos, do MER ao front, tendo o Exemplo como modelo.</li>
+<li><strong>Regras:</strong>
+<ul>
+<li><code>NegocioExcecao</code> vira 422 e <code>NaoEncontradoExcecao</code> vira 404;</li>
+<li>auditoria no <code>SaveChanges</code>, exclusão <code>Restrict</code>;</li>
+<li><code>CancellationToken</code> em todo método assíncrono;</li>
+<li>segredo fora do Git.</li>
+</ul>
+</li>
+<li><strong>Scalar sem Swagger</strong>, <strong>migração</strong> e <strong>as particularidades do MySQL</strong>: por que o provedor da Oracle e não o Pomelo, o conflito de versão resolvido, os tipos de coluna e a comparação de texto que ignora maiúsculas.</li>
+<li><strong>Validação:</strong> build com 0 erros e 0 avisos.</li>
+</ul>
+<p><strong>Por quê:</strong> é a skill mais usada. Qualquer endpoint, serviço ou repositório passa por ela. Ela garante que todo CRUD novo saia <strong>igual ao Exemplo</strong>, para que o projeto não vire uma colcha de estilos diferentes.</p>
+<h3 id="treinamento-dase-138-linhas">2. <code>treinamento-dase</code> (138 linhas)</h3>
+<p><strong>O que faz:</strong> ensina a operar o <strong>DASE pelo MCP</strong>.</p>
+<ul>
+<li><strong>A regra soberana:</strong> o modelo de dados vem primeiro, o <code>.dsorm</code> só se edita pela ferramenta e arquivo gerado não se toca.</li>
+<li><strong>A sequência exata de criação de tabela.</strong> O detalhe nada intuitivo é que a PK <strong>nasce no <code>dase_validate</code></strong>, não no <code>add_table</code>.</li>
+<li><strong>Tipos aceitos:</strong> decimal se chama <code>Numeric</code>, e o aviso de escala é um falso positivo.</li>
+<li><strong>Chaves estrangeiras:</strong> o campo nasce da ligação, e é preciso rodar <code>validate</code> depois dela.</li>
+<li><strong>Lookup com <code>$Member</code>, índice, seed e espelho</strong> de outro módulo.</li>
+<li><strong>Os templates <code>csharp-efcore</code>:</strong> o que mudou em relação ao TootegaERP para virar EF Core puro.</li>
+<li><strong>Migração depois do MER</strong> e uma tabela de <strong>armadilhas</strong>.</li>
+</ul>
+<p><strong>Por quê:</strong> o DASE tem comportamentos que <strong>não se adivinham</strong>. Sem esta skill, a IA criaria a tabela sem PK, criaria à mão o campo da chave estrangeira (e ele ficaria duplicado) ou editaria o XML direto, corrompendo o modelo. A skill transforma erros já cometidos em conhecimento, para que não se repitam.</p>
+<h3 id="treinamento-front-94-linhas">3. <code>treinamento-front</code> (94 linhas)</h3>
+<p><strong>O que faz:</strong> reúne as regras do front em React.</p>
+<ul>
+<li><strong>Estrutura de pastas</strong> (<code>app/</code>, <code>core/</code>, <code>modulos/</code>, <code>paginas/</code>) e quem pode importar de quem.</li>
+<li><strong>Regras:</strong>
+<ul>
+<li>TypeScript sem <code>any</code>;</li>
+<li>dados do servidor só pelo TanStack Query;</li>
+<li>HTTP só pelo <code>cliente.ts</code>;</li>
+<li>opções de lookup e o menu vêm do back;</li>
+<li>estilo só por <em>tokens</em>.</li>
+</ul>
+</li>
+<li><strong>O menu sanfona:</strong> o padrão de acessibilidade usado, o teclado, a memória das seções abertas e a gaveta no celular.</li>
+<li><strong>O CRUD de tela:</strong> os 4 arquivos por recurso e as rotas <code>lazy</code>.</li>
+<li><strong>Acessibilidade WCAG 2.2 AA</strong> e a <strong>validação</strong>: build, lint e o teste do que mudou.</li>
+</ul>
+<p><strong>Por quê:</strong> front é onde mais se cria &quot;do jeito de cada um&quot;. A skill mantém as telas consistentes e acessíveis e impede atalhos que parecem inofensivos, mas que espalham defeitos, como <code>fetch</code> solto, uma lista de opções fixa no código ou uma mensagem de erro genérica.</p>
+<h3 id="treinamento-testes-102-linhas">4. <code>treinamento-testes</code> (102 linhas)</h3>
+<p><strong>O que faz:</strong> explica os <strong>quatro projetos de teste</strong>: o que cada um prova e, igualmente importante, o que <strong>não prova</strong>.</p>
+<ul>
+<li><strong>Os utilitários</strong> (<code>RepositorioExemploFalso</code>, <code>BancoSQLiteMemoria</code>, <code>FabricaAPI</code>, <code>simularAPI</code>, <code>renderizarTela</code>).</li>
+<li><strong>Como a integração troca o MySQL pelo SQLite em memória</strong>, e por que roda sem paralelismo.</li>
+<li><strong>O <code>MigracoesTestes</code></strong>, que é a rede de segurança da migração.</li>
+<li><strong>As convenções:</strong> nome <code>Acao_Condicao_Resultado</code>, busca por papel e nome acessível.</li>
+<li><strong>Quando rodar cada camada e os comandos exatos.</strong> No .NET 10, o <code>dotnet test</code> usa <code>--project</code>/<code>--filter-class</code>.</li>
+</ul>
+<p><strong>Por quê:</strong> cada teste deve ficar na <strong>camada mais barata</strong> que o prova. Sem esta orientação, a tendência é testar tudo no E2E, que é lento e frágil, ou duplicar testes. Ela também registra a sintaxe nova do <code>dotnet test</code>, que eu mesmo errei antes de corrigir.</p>
+<hr>
+<h2 id="completando-o-quadro.claudesettings.json">Completando o quadro: <code>.claude/settings.json</code></h2>
+<p>As skills dizem <strong>como fazer</strong>; o <code>settings.json</code> diz o que a IA <strong>pode fazer sem perguntar</strong> e o que é <strong>proibido</strong>:</p>
+<ul>
+<li><strong>Libera:</strong> build, migração, lint, testes e as consultas de leitura do DASE.</li>
+<li><strong>Proíbe:</strong> editar <code>.dsorm</code> à mão (<code>Edit</code>/<code>Write</code> de <code>**/*.dsorm</code>).</li>
+</ul>
+<p>Assim, a regra mais importante do DASE não depende só de a IA &quot;lembrar&quot;: a própria ferramenta a impede.</p>
+<p>Em resumo, o <strong><code>CLAUDE.md</code></strong> é a regra geral, sempre presente. As <strong>skills</strong> são o manual de cada área, abertas quando o assunto aparece. O <strong><code>settings.json</code></strong> é a trava que garante o essencial.</p>
+</div></section><div class="fim-turno">fim do turno · durou 0:02</div><section class="fala programador" id="pedido-9">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 9</span><span class="hora">09/11/2026, 11:43:35</span></header>
+  <div class="texto-pedido">Não vamos usar exemplos como este; ao citar um exemplo, cite um prompt para a IA fazer:
+&quot;9. Receita: criando uma tabela nova com CRUD completo&quot;</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou ler a seção 9 atual e procurar no README outros trechos com o mesmo formato de &quot;faça você mesmo&quot;.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 busca, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Reescrevo a seção 9 em formato de prompts: um completo, uma versão em etapas e pedidos de acompanhamento. Mantenho só o mínimo para o aprendiz saber o que conferir enquanto a IA trabalha.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 edição, 1 busca)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Entendido: a explicação que dei sobre o <code>CLAUDE.md</code> e as skills vai para o README, escrita para o aluno. Antes, corrijo o link do sumário da seção 9.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 edição, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora substituo a seção 8.1, que era só uma tabela curta, pela explicação completa do <code>CLAUDE.md</code>, das skills e do <code>settings.json</code>, escrita para o aluno.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (2 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Registro as duas orientações como regra do projeto no <code>CLAUDE.md</code>, para que valham nas próximas conversas, e também na memória.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 3 ações (1 edição, 1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou varrer o README atrás de instruções para o aluno executar à mão: blocos de comando e verbos como &quot;rode&quot;, &quot;abra&quot;, &quot;ajuste&quot;.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (3 leituras, 1 busca, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Esse caminho foi desnecessário (não alterou nada); faço as trocas diretamente com o editor.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 6 ações (6 edições)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Varredura final: blocos de comando e instruções manuais que tenham sobrado.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 busca, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Conferi: o MCP do DASE não tem ferramenta de exportar SVG (a exportação é só pela interface), mas tem <code>dase_export_dbml</code>. Troco o prompt por um que a IA consegue cumprir.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>No README, os exemplos agora são todos prompts para a IA, e as explicações que eu tinha dado só no chat foram para lá, escritas para o aluno.</p>
+<p><strong>Exemplos que estavam em forma manual e viraram prompts:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Seção</th>
+<th>Antes</th>
+<th>Agora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2. Pré-requisitos</strong></td>
+<td>um comando de conferência por item e o comando de instalar o <code>dotnet-ef</code></td>
+<td>um prompt que manda a IA conferir tudo e listar o que falta, mais um para instalar o <code>dotnet-ef</code></td>
+</tr>
+<tr>
+<td><strong>3.2 DASE</strong></td>
+<td>atalhos de teclado do VS Code</td>
+<td>prompts para a IA operar o DASE pelo MCP</td>
+</tr>
+<tr>
+<td><strong>3.3 DASE MCP</strong></td>
+<td>conferir a ponte pelo comando <em>Show Bridge Status</em></td>
+<td>prompt pedindo à IA que verifique o MCP</td>
+</tr>
+<tr>
+<td><strong>4. Primeiros passos</strong></td>
+<td><code>dotnet run</code>, <code>npm install</code>, <code>npm run dev</code></td>
+<td>prompts para subir e para derrubar, com a explicação do que a IA faz</td>
+</tr>
+<tr>
+<td><strong>9. Receita</strong></td>
+<td>lista de 10 passos (arquivos e comandos)</td>
+<td>prompt completo, versão em 3 etapas, 4 pedidos de acompanhamento e o que conferir no resultado</td>
+</tr>
+<tr>
+<td><strong>10. Testes</strong></td>
+<td>5 comandos</td>
+<td>6 prompts, incluindo &quot;teste falhou, diagnostique antes de corrigir&quot; e por que isso importa</td>
+</tr>
+<tr>
+<td><strong>11. Problemas comuns</strong></td>
+<td>coluna &quot;Solução&quot; com comandos</td>
+<td>coluna &quot;Prompt&quot;, mais um prompt genérico (&quot;cole o erro e peça o diagnóstico&quot;)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Um prompt teria falhado:</strong> eu tinha escrito um que pedia à IA para exportar o diagrama em SVG. Conferi que o MCP do DASE não faz isso (só a interface faz) e troquei pela exportação em DBML, que ele faz.</li>
+<li><strong>Ficaram manuais de propósito:</strong> instalar o VS Code, o Claude Code e o Cockpit, e registrar o MCP do DASE. Sem isso ainda não existe IA para receber pedidos; o README diz isso ao aluno.</li>
+</ul>
+<p><strong>Explicações que foram para o README:</strong> o que eu tinha explicado no chat virou as seções <strong>8.1 a 8.4</strong>, com o papel de cada peça, o <code>CLAUDE.md</code>, cada uma das quatro skills (o que ensina e por que existe) e o <code>settings.json</code>. As boas práticas foram para a 8.5. Também corrigi o link do sumário da seção 9.</p>
+<p><strong>Regra alterada no <code>CLAUDE.md</code>:</strong> antes ele dizia que a IA <strong>nunca</strong> sobe back nem front. Como a seção 4 agora ensina o aluno a pedir isso, mudei para: <strong>só quando pedido, nunca por iniciativa própria</strong>, nem &quot;para conferir&quot;. Se preferir manter a proibição total, a seção 4 volta a ter os comandos.</p>
+<p><strong>As duas orientações ficaram registradas:</strong> explicação vai no README e exemplo é prompt. Estão no <code>CLAUDE.md</code>, valendo para as próximas conversas, e na minha memória deste projeto.</p>
+</div></section><div class="fim-turno">fim do turno · durou 2:38</div><section class="fala programador" id="pedido-10">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 10</span><span class="hora">09/11/2026, 13:26:19</span></header>
+  <div class="texto-pedido">Crie dois exemplos de procedure/function do banco de dados:
+1 – recebe parâmetros e devolve valores;
+2 – recebe parâmetro e devolve lista.
+A criação e a alteração devem ser controladas via EF, e a chamada, via DbContext, de forma transparente para o aluno.
+Descreva, com detalhes, a implementação e a chamada no README.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Antes de implementar, confiro dois detalhes que mudam o desenho: se o MySQL local tem <em>binary log</em> ligado (isso exige declarar <code>DETERMINISTIC</code>/<code>NO SQL</code> na function) e a versão exata do servidor. Faço isso com uma consulta só de leitura, num script descartável em <code>$env:TEMP</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 10 ações (7 arquivos criados, 2 edições, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora a migração. Gero vazia pelo <code>dotnet ef</code> (o modelo de tabelas não mudou) e escrevo o <code>Up</code>/<code>Down</code> com o SQL das rotinas.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vazia, como esperado: a function não altera o modelo de tabelas. Escrevo o conteúdo.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (3 arquivos criados, 2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O script está fora de <code>Back/</code>, então não herda a fixação de versão do EF nem o <code>global.json</code> (rodou no SDK 11 rc). Declaro no próprio script a versão do EF e o alvo <code>net10.0</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (4 edições, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Criei os dois exemplos no MySQL, controlados por migração e chamados como métodos comuns do <code>MODxDBContext</code>. Funcionam contra o MySQL real: rodei tudo numa base descartável, <code>casali_valida_rotinas</code>, apagada no fim, e a <code>casali</code> não foi tocada.</p>
+<p><strong>1. Recebe parâmetros e devolve valor:</strong> a function <code>MODxFN_PrecoComDesconto(preço, percentual)</code> devolve o preço com desconto, arredondado em 2 casas. Dá para chamar de duas formas:</p>
+<ul>
+<li><strong>Avulsa:</strong> <code>await contexto.CalcularPrecoComDescontoAsync(100m, 10m)</code> devolve <code>90.00</code>.</li>
+<li><strong>Dentro de uma consulta LINQ</strong>, um valor por linha: <code>MODxDBContext.PrecoComDesconto(e.Preco, 10m)</code>. Quem calcula é o banco; o SQL gerado é <code>SELECT `MODxFN_PrecoComDesconto`(`m`.`Preco`, 10.0) FROM `MODxExemplo` …</code>.</li>
+<li><strong>Percentual fora de 0 a 100:</strong> o banco recusa com a mensagem <em>&quot;O percentual de desconto deve estar entre 0 e 100; foi informado 150.00.&quot;</em></li>
+</ul>
+<p><strong>2. Recebe parâmetro e devolve lista:</strong> a procedure <code>MODxSP_ListarExemplosPorSituacao(situação)</code>. A chamada é <code>await contexto.ListarExemplosPorSituacaoAsync(MODxSituacao.Ativo)</code>, que devolve as linhas em ordem de nome.</p>
+<p><strong>Criar e alterar pelo EF</strong></p>
+<ul>
+<li><strong>Onde fica o SQL:</strong> em arquivos com versão no nome (<code>Persistencia/Rotinas/*.v1.sql</code>), embutidos na DLL da Infra.</li>
+<li><strong>Criação:</strong> a migração <code>CriarRotinasExemplo</code> cria as duas rotinas no <code>Up</code> e as remove no <code>Down</code>.</li>
+<li><strong>Alteração:</strong> cria-se uma <code>.v2.sql</code> e uma migração nova; a <code>.v1</code> nunca é editada, porque a migração antiga tem de continuar recriando exatamente o que criou.</li>
+<li><strong>Exigência do seu MySQL (8.0.46):</strong> ele está com o <em>binary log</em> ligado, então a function precisa declarar <code>DETERMINISTIC</code> e <code>NO SQL</code>; sem isso o servidor a recusaria.</li>
+</ul>
+<p><strong>Testes</strong></p>
+<ul>
+<li>Os 42 testes passam e o build fica com 0 erros e 0 avisos. Entre eles, 7 novos em <code>RotinasTestes</code>, que conferem o SQL embutido, o <code>Up</code>/<code>Down</code> da migração e o mapeamento da function no EF.</li>
+<li>As rotinas não rodam em SQLite, por isso a execução foi conferida no MySQL real: valor, arredondamento, recusa do percentual inválido, uso no LINQ, a lista da procedure e o <code>Down</code>/<code>Up</code> da migração.</li>
+</ul>
+<p><strong>README, nova seção 7.13:</strong></p>
+<ul>
+<li>uma tabela explicando function × procedure;</li>
+<li>onde cada arquivo fica;</li>
+<li>como criar e alterar por migração, com o código e o porquê da versão no nome;</li>
+<li>as três formas de chamar, cada uma com o que acontece por dentro e o SQL gerado;</li>
+<li>como é testado;</li>
+<li>quatro prompts para o aluno criar, alterar e validar rotinas;</li>
+<li>quando <strong>não</strong> usar rotina no banco.</li>
+</ul>
+<p>As seções seguintes passaram a ser 7.14 e 7.15. A skill <code>treinamento-back</code> ganhou as regras de rotina para a IA seguir.</p>
+<p>A migração está pendente na <code>casali</code> e será aplicada quando o back subir.</p>
+</div></section><div class="fim-turno">fim do turno · durou 4:25</div><section class="fala programador" id="pedido-11">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 11</span><span class="hora">09/11/2026, 13:33:00</span></header>
+  <div class="texto-pedido">Crie um relatório e acrescente-o ao menu, para gerar o resultado em CSV e PDF.
+Neste projeto, &quot;D:\CrediSIS\Source\backend&quot;, há um mini engine para PDF; inspire-se nele.
+O PDF deve ter quebra e totalização; o CSV deve ser linear, para ser tratado no Excel.
+Use o iText free para o PDF.
+
+Anote tudo com detalhes no README.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou estudar o mini engine de PDF do projeto CrediSIS antes de desenhar o relatório.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 21 ações (13 arquivos criados, 4 comandos, 2 leituras, 1 busca, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora o coração do PDF: o gerador com cabeçalho, tabela, quebra, subtotal e total geral.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Motor compila sem avisos. Agora o relatório concreto: contrato, consulta, definição, serviço e controller.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 24 ações (12 arquivos criados, 9 edições, 2 comandos, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O motor passou nos 28 testes. Agora os testes do serviço (unitário) e dos endpoints (integração).</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 13 ações (7 edições, 3 arquivos criados, 3 comandos)</div><div class="fim-turno">fim do turno · durou 7:12</div><section class="fala programador" id="pedido-12">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 12</span><span class="hora">09/11/2026, 13:40:08</span></header>
+  <div class="texto-pedido">Explique no README o porquê de criar um mini engine de relatório/exportação: fale das vantagens do reaproveitamento e explique a OOP aplicada à questão, as vantagens do reúso e da padronização.
+Estamos falando com um aprendiz.
+Expanda os requisitos.</div>
+</section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 11 ações (6 arquivos criados, 2 leituras, 2 edições, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora os testes do front: o leitor do nome do arquivo e a tela (download, erro por campo). Antes, a API simulada passa a aceitar cabeçalhos e corpo binário.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 8 ações (4 edições, 2 arquivos criados, 2 comandos)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Front: 32 testes, build e lint limpos. Acrescento um E2E do relatório (baixar PDF e CSV no navegador real), que só será executado quando você pedir.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Todos os 16 E2E têm tipos verificados e aparecem na listagem (3 novos do relatório). Agora a documentação para o aluno: uma seção nova e completa no README.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 10 ações (6 edições, 3 buscas, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Numerei a nova seção da skill do back antes da 5.2; corrijo a ordem e acrescento à skill do front o padrão de download.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 comando, 1 edição)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Validação final completa, para relatar com fato.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>O relatório <strong>Exemplos por situação</strong> está no menu, numa seção nova <strong>Relatórios</strong>, e gera PDF e CSV. Back e front compilam sem avisos e todos os testes passam: 83 no back e 32 no front. Os 3 testes E2E novos (baixar PDF e CSV no navegador) foram escritos e conferidos, mas só rodam quando você pedir, porque precisam do MySQL.</p>
+<p><strong>Como ficou</strong></p>
+<ul>
+<li><p><strong>Tela:</strong> dois filtros opcionais (situação e trecho do nome) e um botão por formato. Cada botão diz o que o formato entrega, e o filtro inválido é recusado com o campo marcado, sem baixar nada.</p>
+</li>
+<li><p><strong>PDF:</strong></p>
+<ul>
+<li>agrupa os exemplos por situação, com um subtotal por grupo (quantidade e soma do preço) e o total geral no fim;</li>
+<li>o cabeçalho mostra os filtros usados e o momento da emissão;</li>
+<li>os títulos das colunas se repetem em toda página, e o rodapé diz &quot;Página X de Y&quot;.</li>
+</ul>
+<p>Gerei uma amostra de 2 páginas e abri para conferir o visual; está no lugar.</p>
+</li>
+<li><p><strong>CSV:</strong> uma linha de títulos e uma linha por exemplo, sem subtotal nem total, com a situação em cada linha. Separador <code>;</code> e UTF-8 com BOM, para os acentos abrirem certos. Números como <code>1234,56</code>, que o Excel reconhece e soma, e proteção para um texto como <code>=fórmula</code> não virar fórmula no Excel.</p>
+</li>
+</ul>
+<p><strong>O mini engine</strong></p>
+<p>É um projeto novo, <code>Back/Treinamento.Relatorios</code>, com testes próprios em <code>Treinamento.Relatorios.Test.Unit</code>. Um relatório novo vira uma classe de cerca de 30 linhas que só declara título, colunas e quebra. A mesma declaração alimenta o PDF e o CSV.</p>
+<p>Do CrediSIS mantive a estrutura geral, as larguras proporcionais, os totais, o corte de texto longo com &quot;...&quot; e a técnica do &quot;Página X de Y&quot;. Mudei três coisas:</p>
+<ul>
+<li><strong>Coluna presa ao campo, não à posição:</strong> cada coluna diz qual campo lê (<code>l =&gt; l.Preco</code>). No CrediSIS ela é ligada pela posição na linha, e trocar a ordem de duas colunas troca os valores sem nenhum aviso.</li>
+<li><strong>Quebra que tolera dados fora de ordem:</strong> os grupos são montados de fato. No CrediSIS, dados fora de ordem repetem o mesmo grupo no papel.</li>
+<li><strong>Uma definição para os dois formatos:</strong> a mesma descrição serve ao PDF e ao CSV.</li>
+</ul>
+<p><strong>Corrigido no caminho:</strong> filtro com valor que nem é número (<code>situacao=abc</code>) era recusado pelo próprio ASP.NET com mensagem genérica em inglês. As mensagens desse tipo agora são em português, e um código de situação inexistente é recusado pelo serviço, campo a campo, como no CRUD.</p>
+<p><strong>README, nova seção 7.14, escrita para o aprendiz:</strong></p>
+<ul>
+<li>os requisitos expandidos: 11 funcionais e 7 não funcionais, cada um apontando onde foi atendido;</li>
+<li>por que um motor, com uma tabela &quot;sem motor × com motor&quot;;</li>
+<li>a OOP aplicada (abstração, herança, polimorfismo, encapsulamento, generics, composição, Template Method e SOLID), cada conceito mostrado no código do motor;</li>
+<li>uma tabela do que veio do CrediSIS e do que mudou;</li>
+<li>o caminho da tela até o arquivo;</li>
+<li>como o PDF e o CSV são montados por dentro;</li>
+<li>a licença do iText;</li>
+<li>como é testado (o teste lê o texto do PDF);</li>
+<li>limitações e prompts para o aluno.</li>
+</ul>
+<p>As skills do back e do front ganharam as regras de relatório.</p>
+<p><strong>Licença, para você decidir:</strong> o iText &quot;free&quot; (9.8.0) é <strong>AGPL-3.0</strong>. Num sistema oferecido pela rede, a AGPL obriga a disponibilizar o código-fonte completo do sistema aos usuários. Para treinamento não há problema; para produto comercial fechado, o caminho é a licença paga do iText ou outra biblioteca. Isso está explicado no README, e a dependência do iText ficou isolada na pasta <code>Pdf/</code> do motor.</p>
+<p><strong>Limitação conhecida:</strong> quando um grupo continua na página seguinte, a página nova repete os títulos das colunas, mas não o título do grupo. Está anotado no README como próximo passo.</p>
+</div></section><div class="fim-turno">fim do turno · durou 4:46</div><section class="fala programador" id="pedido-13">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 13</span><span class="hora">09/11/2026, 13:50:29</span></header>
+  <div class="texto-pedido">Renomeie &quot;Treinamento.Relatorios&quot; para &quot;Treinamento.Core&quot;.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou renomear o projeto para <code>Treinamento.Core</code>. Como &quot;Core&quot; é um nome mais amplo que relatórios, o motor passa a ser uma <strong>área dentro</strong> dele: pasta e namespace <code>Treinamento.Core.Relatorios</code>. Assim o Core pode receber outras peças transversais no futuro sem misturar. O projeto de testes acompanha e vira <code>Treinamento.Core.Test.Unit</code>. Primeiro levanto todas as ocorrências.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 busca, 1 comando)</div><div class="fim-turno">fim do turno · durou 0:11</div><section class="fala programador" id="pedido-14">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 14</span><span class="hora">09/11/2026, 13:50:42</span></header>
+  <div class="texto-pedido">Incluindo a pasta.</div>
+</section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 arquivo criado, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Sim, a pasta também foi renomeada: agora é <code>Back/Treinamento.Core</code>, e a de testes é <code>Back/Treinamento.Core.Test.Unit</code>. Confiro o disco e compilo.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Um único erro: antes, o namespace dos testes ficava &quot;dentro&quot; do namespace do motor e enxergava <code>ArquivoRelatorio</code> sem <code>using</code>. Com a nova estrutura, precisa declarar.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 2 ações (1 edição, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Compila sem avisos e os 83 testes passam. Falta a documentação: README, skill e o comentário do próprio <code>.csproj</code>.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 4 ações (1 busca, 1 leitura, 1 edição, 1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Falta incluir o <code>Treinamento.Core</code> nos mapas de pastas do <code>CLAUDE.md</code> e da skill do back, para a IA saber que ele existe e para que serve.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 5 ações (2 buscas, 2 edições, 1 leitura)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p><code>Treinamento.Relatorios</code> agora é <code>Treinamento.Core</code>, inclusive a pasta, e não sobrou referência ao nome antigo no repositório. A solução compila sem avisos e os 83 testes do back passam.</p>
+<p>Como &quot;Core&quot; é um nome mais amplo que &quot;relatórios&quot;, o motor ficou numa subpasta própria dentro dele. Assim o Core pode receber outras peças comuns no futuro sem misturar assuntos.</p>
+<table>
+<thead>
+<tr>
+<th>Antes</th>
+<th>Agora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pasta <code>Back/Treinamento.Relatorios/</code></td>
+<td>pasta <code>Back/Treinamento.Core/</code>, com o motor em <code>Relatorios/</code></td>
+</tr>
+<tr>
+<td><code>Treinamento.Relatorios.csproj</code></td>
+<td><code>Treinamento.Core.csproj</code></td>
+</tr>
+<tr>
+<td>namespace <code>Treinamento.Relatorios.*</code></td>
+<td>namespace <code>Treinamento.Core.Relatorios.*</code></td>
+</tr>
+<tr>
+<td>pasta <code>Back/Treinamento.Relatorios.Test.Unit/</code></td>
+<td>pasta <code>Back/Treinamento.Core.Test.Unit/</code>, com os testes em <code>Relatorios/</code></td>
+</tr>
+<tr>
+<td>pastas de solução <code>/Relatorios/</code> e <code>/Relatorios/Test/</code></td>
+<td><code>/Core/</code> e <code>/Core/Test/</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Referências atualizadas:</strong> a referência do <code>Modulo.Service</code>, os <code>using</code> do serviço, da definição e do controller, e a <code>Treinamento.slnx</code>.</li>
+<li><strong>Um ajuste:</strong> um teste parou de compilar, porque antes enxergava <code>ArquivoRelatorio</code> sem <code>using</code> pela posição do namespace. Acrescentei o <code>using</code> e ele voltou a passar.</li>
+<li><strong>Documentação:</strong> o comentário do <code>Treinamento.Core.csproj</code> agora descreve o projeto como biblioteca comum a todos os módulos, sem banco nem HTTP, com uma pasta por assunto. O README teve os caminhos do motor atualizados. O <code>CLAUDE.md</code> e a skill do back passaram a mostrar o <code>Treinamento.Core</code> no mapa de pastas, com a regra de que nada de negócio entra nele e de que assunto novo e genérico ganha pasta e namespace próprios.</li>
+</ul>
+<p>Antes de mover as pastas, desliguei os processos de compilação do <code>dotnet</code> que ficam rodando em segundo plano, para que não travassem os arquivos. Eles voltam sozinhos no próximo build.</p>
+</div></section><div class="fim-turno">fim do turno · durou 1:05</div><section class="fala programador" id="pedido-15">
+  <header><span class="quem">👤 Programador</span><span class="num">Pedido 15</span><span class="hora">09/11/2026, 13:53:20</span></header>
+  <div class="texto-pedido">Configure o .gitignore e faça o commit de tudo.</div>
+</section><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Vou verificar o estado do Git na pasta. No início da sessão ela <strong>não era</strong> um repositório.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 1 ação (1 comando)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Agora é um repositório Git (alguém o inicializou depois que comecei). Vejo branch, histórico e o que está pendente.</p>
+</div></section><div class="bastidores" title="Comandos, leituras e edições que o agente executou neste trecho (omitidos)">⚙ Nos bastidores: 8 ações (6 comandos, 2 arquivos criados)</div><section class="fala agente"><header><span class="quem">🤖 Agente de IA</span></header><div class="md"><p>Commit feito na branch <code>master</code>: <strong><code>0766235</code> — &quot;Estrutura inicial do projeto Treinamento&quot;</strong>, com 192 arquivos, em seu nome (Hermes Silva). Não fiz push, porque o repositório não tem remoto configurado.</p>
+<p><strong><code>.gitignore</code> da raiz</strong>, reorganizado por categoria e com o motivo de cada linha:</p>
+<ul>
+<li><strong>Fica de fora:</strong>
+<ul>
+<li>saída de compilação (<code>bin/</code>, <code>obj/</code>, <code>dist/</code>) e pacotes (<code>node_modules/</code>);</li>
+<li>resultados de teste e cobertura;</li>
+<li>configurações pessoais de IDE (<code>.vs/</code>, <code>.idea/</code>, <code>*.user</code>);</li>
+<li>segredos e ambiente local (<code>.env.local</code>, <code>appsettings.*.local.json</code>, <code>.claude/settings.local.json</code>);</li>
+<li>bancos SQLite soltos (<code>*.db</code>), logs e lixo de sistema.</li>
+</ul>
+</li>
+<li><strong>Do VS Code, só <code>extensions.json</code> entra.</strong></li>
+<li><strong><code>.cockpit/</code> ficou de fora:</strong> é o histórico de sessões do Cockpit (2,6 MB desta conversa), pessoal e crescente. Se quiser versioná-lo, basta tirar a linha.</li>
+<li><strong>Removi as linhas do LocalDB</strong> (<code>*.mdf</code>, <code>*.ldf</code>).</li>
+</ul>
+<p>Conferi antes de commitar que nada de build, de pacotes ou do Cockpit entrou.</p>
+<p><strong>A senha do MySQL entrou no commit:</strong> <code>password=senhas</code>, em <code>Back/Launcher/appsettings.Development.json</code>, como você definiu para desenvolvimento. Para uma senha local de treinamento tudo bem. Se o repositório for publicado ou o MySQL for compartilhado, troque a senha e mova a conexão para <code>dotnet user-secrets</code>.</p>
+<p><strong>O <code>README.pdf</code> sumiu do disco depois do commit.</strong> Ele está no commit, mas foi apagado da pasta enquanto eu trabalhava; não fui eu. O <code>git status</code> mostra a exclusão pendente. Se foi de propósito, posso fazer um commit removendo-o; se não, <code>git restore README.pdf</code> o traz de volta.</p>
+</div></section><div class="fim-turno">fim do turno · durou 1:08</div>
+</div>
+
+<footer>Gerado por <code>Docs/gerar-dialogo.cs</code> a partir da sessão exportada pelo Tootega Cockpit.</footer>
+</main>
+</body>
+</html>
